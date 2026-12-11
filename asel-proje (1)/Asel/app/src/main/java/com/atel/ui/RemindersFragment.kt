@@ -88,6 +88,9 @@ class RemindersFragment : Fragment() {
         val chipGroupCategory = dialogView.findViewById<ChipGroup>(R.id.chipGroupCategory)
         val tvTime = dialogView.findViewById<TextView>(R.id.tvSelectedTime)
         val btnSelectTime = dialogView.findViewById<MaterialButton>(R.id.btnSelectTime)
+        val switchRandomSound = dialogView.findViewById<com.google.android.material.switchmaterial.SwitchMaterial>(R.id.switchRandomSound)
+        val tvSelectedSound = dialogView.findViewById<TextView>(R.id.tvSelectedSound)
+        val btnSelectSound = dialogView.findViewById<MaterialButton>(R.id.btnSelectSound)
         val dayChips = listOf<Chip>(
             dialogView.findViewById(R.id.cbMonday),
             dialogView.findViewById(R.id.cbTuesday),
@@ -100,6 +103,8 @@ class RemindersFragment : Fragment() {
 
         var selectedHour = existing?.hour ?: 9
         var selectedMinute = existing?.minute ?: 0
+        var selectedSound = existing?.notificationSound ?: "default"
+        var randomSound = existing?.randomSound ?: false
 
         if (existing != null) {
             etTitle.setText(existing.title)
@@ -118,6 +123,8 @@ class RemindersFragment : Fragment() {
         }
 
         tvTime.text = String.format("%02d:%02d", selectedHour, selectedMinute)
+        switchRandomSound.isChecked = randomSound
+        updateSoundLabel(tvSelectedSound, selectedSound)
 
         btnSelectTime.setOnClickListener {
             TimePickerDialog(requireContext(), { _, hour, minute ->
@@ -125,6 +132,19 @@ class RemindersFragment : Fragment() {
                 selectedMinute = minute
                 tvTime.text = String.format("%02d:%02d", hour, minute)
             }, selectedHour, selectedMinute, true).show()
+        }
+
+        switchRandomSound.setOnCheckedChangeListener { _, isChecked ->
+            randomSound = isChecked
+            btnSelectSound.isEnabled = !isChecked
+        }
+        btnSelectSound.isEnabled = !randomSound
+
+        btnSelectSound.setOnClickListener {
+            showSoundPickerDialog { sound ->
+                selectedSound = sound
+                updateSoundLabel(tvSelectedSound, sound)
+            }
         }
 
         MaterialAlertDialogBuilder(requireContext())
@@ -163,7 +183,9 @@ class RemindersFragment : Fragment() {
                     minute = selectedMinute,
                     time = String.format("%02d:%02d", selectedHour, selectedMinute),
                     days = selectedDays,
-                    enabled = existing?.enabled ?: true
+                    enabled = existing?.enabled ?: true,
+                    notificationSound = selectedSound,
+                    randomSound = randomSound
                 )
 
                 viewLifecycleOwner.lifecycleScope.launch {
@@ -233,6 +255,46 @@ class RemindersFragment : Fragment() {
                 adapter.updateReminders(reminders)
             }
         }
+    }
+
+    private fun showSoundPickerDialog(onSoundSelected: (String) -> Unit) {
+        val sounds = listOf(
+            "default" to "📱 Telefon Varsayılanı",
+            "notif_baby_papa" to "👶 Baby Papa",
+            "notif_patrick" to "😎 Patrick Jane",
+            "notif_horror" to "👻 Horror Meme",
+            "notif_meow" to "🐱 Meow",
+            "notif_kante" to "⚽ Kanté",
+            "notif_caresiz" to "🎭 Çaresiz",
+            "notif_yarab" to "🤲 Ya Rab",
+            "notif_ne_diyo" to "😲 Ne Diyo",
+            "notif_sweet" to "🚬 Sweet Cigaret"
+        )
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("🔔 Bildirim Sesi Seç")
+            .setItems(sounds.map { it.second }.toTypedArray()) { _, which ->
+                onSoundSelected(sounds[which].first)
+            }
+            .setNegativeButton("İptal", null)
+            .show()
+    }
+
+    private fun updateSoundLabel(textView: TextView, soundKey: String) {
+        val label = when (soundKey) {
+            "default" -> "📱 Telefon Varsayılanı"
+            "notif_baby_papa" -> "👶 Baby Papa"
+            "notif_patrick" -> "😎 Patrick Jane"
+            "notif_horror" -> "👻 Horror Meme"
+            "notif_meow" -> "🐱 Meow"
+            "notif_kante" -> "⚽ Kanté"
+            "notif_caresiz" -> "🎭 Çaresiz"
+            "notif_yarab" -> "🤲 Ya Rab"
+            "notif_ne_diyo" -> "😲 Ne Diyo"
+            "notif_sweet" -> "🚬 Sweet Cigaret"
+            else -> "📱 Telefon Varsayılanı"
+        }
+        textView.text = "Seçili: $label"
     }
 
     override fun onDestroyView() {

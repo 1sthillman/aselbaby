@@ -39,7 +39,9 @@ data class Reminder(
     val days: String = "1234567", // Pazartesi=1, Pazar=7
     val enabled: Boolean = true,
     val lastTriggered: Long = 0L,
-    val notes: String = ""
+    val notes: String = "",
+    val notificationSound: String = "default", // default, custom resource name, or file uri
+    val randomSound: Boolean = false
 )
 
 /** İstatistikler - Günlük özet */
@@ -120,7 +122,7 @@ interface DailyStatsDao {
 
 @Database(
     entities = [BabyProfile::class, CryEvent::class, Reminder::class, DailyStats::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AselDatabase : RoomDatabase() {
@@ -138,7 +140,9 @@ abstract class AselDatabase : RoomDatabase() {
                     context.applicationContext,
                     AselDatabase::class.java,
                     "asel_database"
-                ).build()
+                )
+                .fallbackToDestructiveMigration()
+                .build()
                 INSTANCE = instance
                 instance
             }

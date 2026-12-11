@@ -46,6 +46,27 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
     private fun showNotification(reminder: Reminder) {
         val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
+        // Ses URI'sini belirle
+        val soundUri = when {
+            reminder.randomSound -> {
+                // Rastgele ses seç
+                val sounds = listOf(
+                    "notif_baby_papa", "notif_patrick", "notif_horror", "notif_meow",
+                    "notif_kante", "notif_caresiz", "notif_yarab", "notif_ne_diyo", "notif_sweet"
+                )
+                val randomSound = sounds.random()
+                android.net.Uri.parse("android.resource://${applicationContext.packageName}/raw/$randomSound")
+            }
+            reminder.notificationSound != "default" -> {
+                // Seçilen custom ses
+                android.net.Uri.parse("android.resource://${applicationContext.packageName}/raw/${reminder.notificationSound}")
+            }
+            else -> {
+                // Telefon varsayılan bildirim sesi
+                android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
+            }
+        }
+
         val channel = NotificationChannel(
             "reminders",
             "Hatırlatmalar",
@@ -54,6 +75,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             description = "İlaç, vitamin ve bakım hatırlatmaları"
             enableVibration(true)
             setShowBadge(true)
+            setSound(soundUri, null) // Custom ses ayarla
         }
         notificationManager.createNotificationChannel(channel)
 
@@ -82,6 +104,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
+            .setSound(soundUri) // Builder'a da ses ekle
+            .setDefaults(NotificationCompat.DEFAULT_VIBRATE or NotificationCompat.DEFAULT_LIGHTS)
             .build()
 
         notificationManager.notify(1000 + reminder.id.toInt(), notification)
