@@ -12,6 +12,7 @@
         android:background="@drawable/bg_bottom_sheet"
         android:orientation="vertical"
         android:paddingTop="8dp"
+        android:minHeight="400dp"
         app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
 
         <!-- Drag Handle -->
@@ -19,15 +20,16 @@
             android:layout_width="40dp"
             android:layout_height="4dp"
             android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="20dp"
+            android:layout_marginBottom="16dp"
             android:background="@drawable/bg_drag_handle" />
 
         <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:fillViewport="true"
             android:paddingHorizontal="24dp"
-            android:paddingBottom="40dp">
+            android:paddingBottom="24dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -42,16 +44,16 @@
                     android:fontFamily="sans-serif-black"
                     android:text="Yeni Hatırlatma"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="28sp" />
+                    android:textSize="24sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginBottom="24dp"
-                    android:text="İlaç, vitamin veya bakım rutini ekleyin"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="16dp"
+                    android:text="İlaç, vitamin veya bakım rutini"
                     android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="14sp" />
+                    android:textSize="13sp" />
 
                 <!-- Başlık Input -->
                 <com.google.android.material.textfield.TextInputLayout
@@ -98,12 +100,12 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="8dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="Kategori"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="16sp" />
+                    android:textSize="14sp" />
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
@@ -175,12 +177,12 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="8dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="Saat"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="16sp" />
+                    android:textSize="14sp" />
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
@@ -237,12 +239,12 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="8dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="Tekrar Günleri"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="16sp" />
+                    android:textSize="14sp" />
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
@@ -257,83 +259,77 @@
                         android:layout_height="wrap_content"
                         android:padding="12dp"
                         app:chipSpacingHorizontal="6dp"
-                        app:chipSpacingVertical="6dp">
+                        app:chipSpacingVertical="6dp"
+                        app:singleLine="false">
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/cbMonday"
                             style="@style/Widget.Atel.Chip.Day"
-                            android:layout_width="0dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:checked="true"
                             android:text="Pzt" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/cbTuesday"
                             style="@style/Widget.Atel.Chip.Day"
-                            android:layout_width="0dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:checked="true"
                             android:text="Sal" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/cbWednesday"
                             style="@style/Widget.Atel.Chip.Day"
-                            android:layout_width="0dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:checked="true"
                             android:text="Çar" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/cbThursday"
                             style="@style/Widget.Atel.Chip.Day"
-                            android:layout_width="0dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:checked="true"
                             android:text="Per" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/cbFriday"
                             style="@style/Widget.Atel.Chip.Day"
-                            android:layout_width="0dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:checked="true"
                             android:text="Cum" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/cbSaturday"
                             style="@style/Widget.Atel.Chip.Day"
-                            android:layout_width="0dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:checked="true"
                             android:text="Cmt" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/cbSunday"
                             style="@style/Widget.Atel.Chip.Day"
-                            android:layout_width="0dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:checked="true"
                             android:text="Paz" />
                     </com.google.android.material.chip.ChipGroup>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Bildirim Sesi Kartı (önceki) -->
+                <!-- Bildirim Sesi -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="8dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="Bildirim Sesi"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="16sp" />
+                    android:textSize="14sp" />
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
@@ -398,28 +394,28 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp"
+                    android:layout_marginTop="20dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCancel"
                         style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="0dp"
-                        android:layout_height="56dp"
+                        android:layout_height="52dp"
                         android:layout_marginEnd="8dp"
                         android:layout_weight="1"
                         android:text="İptal"
-                        app:cornerRadius="16dp" />
+                        app:cornerRadius="14dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSave"
                         style="@style/Widget.Material3.Button"
                         android:layout_width="0dp"
-                        android:layout_height="56dp"
+                        android:layout_height="52dp"
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
                         android:text="Kaydet"
-                        app:cornerRadius="16dp" />
+                        app:cornerRadius="14dp" />
                 </LinearLayout>
 
             </LinearLayout>

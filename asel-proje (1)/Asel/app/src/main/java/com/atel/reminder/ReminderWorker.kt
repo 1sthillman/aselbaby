@@ -67,8 +67,14 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             }
         }
 
-        // Channel ID benzersiz olmalı - her farklı ses için ayrı channel
-        val channelId = "reminder_${reminder.id}_${System.currentTimeMillis()}"
+        // Her bildirim için benzersiz channel - ses değişikliğini yansıtmak için
+        val soundKey = if (reminder.randomSound) "random" else reminder.notificationSound
+        val channelId = "reminder_${reminder.id}_${soundKey}"
+        
+        // Eski channel'ları temizle
+        notificationManager.notificationChannels
+            .filter { it.id.startsWith("reminder_${reminder.id}_") && it.id != channelId }
+            .forEach { notificationManager.deleteNotificationChannel(it.id) }
         
         val channel = NotificationChannel(
             channelId,
