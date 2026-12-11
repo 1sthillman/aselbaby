@@ -47,34 +47,43 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         // Ses URI'sini belirle
-        val soundUri = when {
+        val (soundUri, soundKey) = when {
             reminder.randomSound -> {
-                // Rastgele ses seç
+                // Rastgele ses seç - HER SEFERINDE FARKLI
                 val sounds = listOf(
                     "notif_baby_papa", "notif_patrick", "notif_horror", "notif_meow",
                     "notif_kante", "notif_caresiz", "notif_yarab", "notif_ne_diyo", "notif_sweet"
                 )
                 val randomSound = sounds.random()
-                android.net.Uri.parse("android.resource://${applicationContext.packageName}/raw/$randomSound")
+                val uri = android.net.Uri.parse("android.resource://${applicationContext.packageName}/raw/$randomSound")
+                // Her seferinde farklı channel için timestamp ekle
+                uri to "random_${System.currentTimeMillis()}"
             }
             reminder.notificationSound != "default" -> {
                 // Seçilen custom ses
-                android.net.Uri.parse("android.resource://${applicationContext.packageName}/raw/${reminder.notificationSound}")
+                val uri = android.net.Uri.parse("android.resource://${applicationContext.packageName}/raw/${reminder.notificationSound}")
+                uri to reminder.notificationSound
             }
             else -> {
                 // Telefon varsayılan bildirim sesi
-                android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
+                android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION) to "default"
             }
         }
 
-        // Her bildirim için benzersiz channel - ses değişikliğini yansıtmak için
-        val soundKey = if (reminder.randomSound) "random" else reminder.notificationSound
+        // Her bildirim için benzersiz channel - rastgele ses için timestamp'li
         val channelId = "reminder_${reminder.id}_${soundKey}"
         
-        // Eski channel'ları temizle
-        notificationManager.notificationChannels
-            .filter { it.id.startsWith("reminder_${reminder.id}_") && it.id != channelId }
-            .forEach { notificationManager.deleteNotificationChannel(it.id) }
+        // Random sound için eski random channel'ları temizle (100'den fazla olmasın)
+        if (reminder.randomSound) {
+            val oldChannels = notificationManager.notificationChannels
+                .filter { it.id.startsWith("reminder_${reminder.id}_random_") }
+                .sortedByDescending { it.id.substringAfterLast("_").toLongOrNull() ?: 0 }
+            
+            // İlk 5 hariç tümünü sil
+            oldChannels.drop(5).forEach { 
+                notificationManager.deleteNotificationChannel(it.id) 
+            }
+        }
         
         val channel = NotificationChannel(
             channelId,

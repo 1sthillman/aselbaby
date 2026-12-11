@@ -149,6 +149,8 @@ class RemindersFragment : Fragment() {
             showSoundPickerDialog { sound ->
                 selectedSound = sound
                 updateSoundLabel(tvSelectedSound, sound)
+                // Ses önizleme - seçilen sesi çal
+                playSound(sound)
             }
         }
 
@@ -295,7 +297,7 @@ class RemindersFragment : Fragment() {
 
     private fun updateSoundLabel(textView: TextView, soundKey: String) {
         val label = when (soundKey) {
-            "default" -> "📱 Telefon Varsayılanı"
+            "default" -> "🎵 Telefon Varsayılanı"
             "notif_baby_papa" -> "👶 Baby Papa"
             "notif_patrick" -> "😎 Patrick Jane"
             "notif_horror" -> "👻 Horror Meme"
@@ -305,12 +307,44 @@ class RemindersFragment : Fragment() {
             "notif_yarab" -> "🤲 Ya Rab"
             "notif_ne_diyo" -> "😲 Ne Diyo"
             "notif_sweet" -> "🚬 Sweet Cigaret"
-            else -> "📱 Telefon Varsayılanı"
+            else -> "🎵 Telefon Varsayılanı"
         }
         textView.text = "Seçili: $label"
     }
 
+    private var mediaPlayer: android.media.MediaPlayer? = null
+
+    private fun playSound(soundKey: String) {
+        try {
+            // Önceki ses varsa durdur
+            mediaPlayer?.release()
+            mediaPlayer = null
+
+            if (soundKey == "default") {
+                // Default notification ses
+                val defaultUri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
+                val ringtone = android.media.RingtoneManager.getRingtone(requireContext(), defaultUri)
+                ringtone?.play()
+            } else {
+                // Custom sound
+                val resId = resources.getIdentifier(soundKey, "raw", requireContext().packageName)
+                if (resId != 0) {
+                    mediaPlayer = android.media.MediaPlayer.create(requireContext(), resId)
+                    mediaPlayer?.setOnCompletionListener {
+                        it.release()
+                        mediaPlayer = null
+                    }
+                    mediaPlayer?.start()
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
     override fun onDestroyView() {
+        mediaPlayer?.release()
+        mediaPlayer = null
         _binding = null
         super.onDestroyView()
     }
