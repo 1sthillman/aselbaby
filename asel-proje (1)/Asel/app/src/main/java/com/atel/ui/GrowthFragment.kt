@@ -58,8 +58,116 @@ class GrowthFragment : Fragment() {
         setupCharts()
         loadData()
 
-        // FAB for adding new measurement (TODO: implement bottom sheet dialog)
-        // binding.fabAddMeasurement.attachSpringPress { showAddMeasurementDialog() }
+        binding.fabAddMeasurement.attachSpringPress {
+            showAddMeasurementDialog()
+        }
+    }
+
+    private fun showAddMeasurementDialog() {
+        val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(requireContext())
+        dialog.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
+
+        val dialogView = layoutInflater.inflate(R.layout.bottom_sheet_add_measurement, null)
+        dialog.setContentView(dialogView)
+
+        val etDate = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etMeasurementDate)
+        val etWeight = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etWeight)
+        val etHeight = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etHeight)
+        val etHead = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etHeadCircumference)
+        val etNotes = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etNotes)
+        val btnCancel = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancel)
+        val btnSave = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSave)
+
+        var selectedDate = System.currentTimeMillis()
+        etDate.setText("Bugün")
+
+        etDate.setOnClickListener {
+            val calendar = java.util.Calendar.getInstance()
+            calendar.timeInMillis = selectedDate
+
+            android.app.DatePickerDialog(
+                requireContext(),
+                { _, year, month, dayOfMonth ->
+                    calendar.set(year, month, dayOfMonth)
+                    selectedDate = calendar.timeInMillis
+                    etDate.setText(dateFormat.format(java.util.Date(selectedDate)))
+                },
+                calendar.get(java.util.Calendar.YEAR),
+                calendar.get(java.util.Calendar.MONTH),
+                calendar.get(java.util.Calendar.DAY_OF_MONTH)
+            ).show()
+        }
+
+        btnCancel.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        btnSave.setOnClickListener {
+            val weightStr = etWeight.text?.toString()?.trim()
+            val heightStr = etHeight.text?.toString()?.trim()
+
+            if (weightStr.isNullOrEmpty()) {
+                Toast.makeText(requireContext(), "Lütfen kilo girin", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (heightStr.isNullOrEmpty()) {
+                Toast.makeText(requireContext(), "Lütfen boy girin", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val weight = weightStr.toFloatOrNull()
+            val height = heightStr.toFloatOrNull()
+
+            if (weight == null || weight <= 0) {
+                Toast.makeText(requireContext(), "Geçerli bir kilo girin", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (height == null || height <= 0) {
+                Toast.makeText(requireContext(), "Geçerli bir boy girin", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val headCirc = etHead.text?.toString()?.trim()?.toFloatOrNull() ?: 0f
+            val notes = etNotes.text?.toString()?.trim() ?: ""
+
+            // Calculate age in days from baby profile
+            viewLifecycleOwner.lifecycleScope.launch {
+                val profile = withContext(Dispatchers.IO) {
+                    database.babyProfileDao().getProfile()
+                }
+
+                val ageInDays = if (profile != null && profile.birthDate > 0) {
+                    ((selectedDate - profile.birthDate) / (1000L * 60 * 60 * 24)).toInt().coerceAtLeast(0)
+                } else {
+                    0
+                }
+
+                val record = GrowthRecord(
+                    date = selectedDate,
+                    weightKg = weight,
+                    heightCm = height,
+                    headCircumferenceCm = headCirc,
+                    notes = notes,
+                    ageInDays = ageInDays
+                )
+
+                withContext(Dispatchers.IO) {
+                    database.growthRecordDao().insertRecord(record)
+                }
+
+                if (_binding != null) {
+                    loadData()
+                    Toast.makeText(requireContext(), "Ölçüm kaydedildi", Toast.LENGTH_SHORT).show()
+                }
+
+                dialog.dismiss()
+            }
+        }
+
+        dialog.show()
     }
 
     private fun setupRecyclerView() {

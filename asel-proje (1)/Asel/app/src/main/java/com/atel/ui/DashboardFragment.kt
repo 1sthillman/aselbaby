@@ -164,6 +164,14 @@ class DashboardFragment : Fragment() {
             runCatching { findNavController().navigate(R.id.navigation_profile) }
         }
 
+        binding.cardGrowthTracker.attachSpringPress {
+            runCatching { findNavController().navigate(R.id.navigation_growth) }
+        }
+
+        binding.cardMilestones.attachSpringPress {
+            runCatching { findNavController().navigate(R.id.navigation_milestones) }
+        }
+
         binding.cardListen.attachSpringPress {
             runCatching { findNavController().navigate(R.id.navigation_listen) }
         }

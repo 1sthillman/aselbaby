@@ -46,9 +46,125 @@ class MilestonesFragment : Fragment() {
         loadMilestones()
 
         binding.fabAddMilestone.attachSpringPress {
-            // TODO: Show add milestone bottom sheet dialog
-            Toast.makeText(requireContext(), "Milestone ekleme yakında!", Toast.LENGTH_SHORT).show()
+            showAddMilestoneDialog()
         }
+    }
+
+    private fun showAddMilestoneDialog() {
+        val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(requireContext())
+        dialog.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
+
+        val dialogView = layoutInflater.inflate(R.layout.bottom_sheet_add_milestone, null)
+        dialog.setContentView(dialogView)
+
+        val etDate = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etMilestoneDate)
+        val chipGroup = dialogView.findViewById<com.google.android.material.chip.ChipGroup>(R.id.chipGroupMilestoneType)
+        val etTitle = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etMilestoneTitle)
+        val etDescription = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etMilestoneDescription)
+        val btnCancel = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancel)
+        val btnSave = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSave)
+
+        val dateFormat = java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale("tr"))
+        var selectedDate = System.currentTimeMillis()
+        etDate.setText("Bugün")
+
+        etDate.setOnClickListener {
+            val calendar = java.util.Calendar.getInstance()
+            calendar.timeInMillis = selectedDate
+
+            android.app.DatePickerDialog(
+                requireContext(),
+                { _, year, month, dayOfMonth ->
+                    calendar.set(year, month, dayOfMonth)
+                    selectedDate = calendar.timeInMillis
+                    etDate.setText(dateFormat.format(java.util.Date(selectedDate)))
+                },
+                calendar.get(java.util.Calendar.YEAR),
+                calendar.get(java.util.Calendar.MONTH),
+                calendar.get(java.util.Calendar.DAY_OF_MONTH)
+            ).show()
+        }
+
+        // Update title based on selected category
+        chipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
+            if (checkedIds.isNotEmpty()) {
+                val title = when (checkedIds.first()) {
+                    R.id.chipTypeSmile -> "İlk Gülümseme"
+                    R.id.chipTypeRoll -> "İlk Dönme"
+                    R.id.chipTypeSit -> "İlk Oturma"
+                    R.id.chipTypeCrawl -> "İlk Emekleme"
+                    R.id.chipTypeStand -> "İlk Ayakta Durma"
+                    R.id.chipTypeWalk -> "İlk Adım"
+                    R.id.chipTypeWord -> "İlk Kelime"
+                    R.id.chipTypeTooth -> "İlk Diş"
+                    else -> "İlk An"
+                }
+                etTitle.setText(title)
+            }
+        }
+
+        btnCancel.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        btnSave.setOnClickListener {
+            val title = etTitle.text?.toString()?.trim()
+            val description = etDescription.text?.toString()?.trim()
+
+            if (title.isNullOrEmpty()) {
+                Toast.makeText(requireContext(), "Lütfen başlık girin", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val type = when (chipGroup.checkedChipId) {
+                R.id.chipTypeSmile -> "smile"
+                R.id.chipTypeRoll -> "roll"
+                R.id.chipTypeSit -> "sit"
+                R.id.chipTypeCrawl -> "crawl"
+                R.id.chipTypeStand -> "stand"
+                R.id.chipTypeWalk -> "walk"
+                R.id.chipTypeWord -> "word"
+                R.id.chipTypeTooth -> "tooth"
+                else -> "smile"
+            }
+
+            // Calculate age in days from baby profile
+            viewLifecycleOwner.lifecycleScope.launch {
+                val profile = withContext(Dispatchers.IO) {
+                    database.babyProfileDao().getProfile()
+                }
+
+                val ageInDays = if (profile != null && profile.birthDate > 0) {
+                    ((selectedDate - profile.birthDate) / (1000L * 60 * 60 * 24)).toInt().coerceAtLeast(0)
+                } else {
+                    0
+                }
+
+                val milestone = Milestone(
+                    type = type,
+                    title = title,
+                    description = description ?: "",
+                    date = selectedDate,
+                    ageInDays = ageInDays,
+                    photos = "",
+                    celebrated = false
+                )
+
+                withContext(Dispatchers.IO) {
+                    database.milestoneDao().insertMilestone(milestone)
+                }
+
+                if (_binding != null) {
+                    loadMilestones()
+                    Toast.makeText(requireContext(), "İlk an kaydedildi", Toast.LENGTH_SHORT).show()
+                }
+
+                dialog.dismiss()
+            }
+        }
+
+        dialog.show()
     }
 
     private fun setupRecyclerView() {
