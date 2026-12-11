@@ -82,17 +82,11 @@ class RemindersFragment : Fragment() {
 
     private fun showReminderEditorDialog(existing: Reminder?) {
         val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(requireContext())
+        dialog.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
+        
         val dialogView = layoutInflater.inflate(R.layout.bottom_sheet_add_reminder, null)
         dialog.setContentView(dialogView)
-        
-        // Bottom sheet behavior ayarları
-        val bottomSheet = dialogView.parent as? android.view.View
-        bottomSheet?.let {
-            val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(it)
-            behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
-            behavior.skipCollapsed = true
-            behavior.isDraggable = true
-        }
 
         val etTitle = dialogView.findViewById<TextInputEditText>(R.id.etReminderTitle)
         val etDescription = dialogView.findViewById<TextInputEditText>(R.id.etReminderDescription)
