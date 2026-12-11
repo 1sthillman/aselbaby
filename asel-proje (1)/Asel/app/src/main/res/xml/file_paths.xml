@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="milestone_photos" path="milestones/" />
+    <cache-path name="milestone_cache" path="milestones/" />
+</paths>

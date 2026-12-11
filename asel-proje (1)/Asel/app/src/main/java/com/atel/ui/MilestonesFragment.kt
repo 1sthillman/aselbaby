@@ -1,22 +1,37 @@
 package com.atel.ui
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.atel.R
 import com.atel.data.AselDatabase
 import com.atel.data.Milestone
+import com.atel.data.PhotoManager
 import com.atel.databinding.FragmentMilestonesBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import java.io.File
 
 class MilestonesFragment : Fragment() {
 
@@ -27,6 +42,139 @@ class MilestonesFragment : Fragment() {
     private lateinit var adapter: MilestoneAdapter
     private var allMilestones = listOf<Milestone>()
     private var currentFilter: String? = null
+
+    // Photo handling
+    private var photoFileForCamera: File? = null
+    private val photoFileNames = mutableListOf<String>()
+    private var photoGridAdapter: MilestonePhotoAdapter? = null
+
+    private val cameraLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+        if (success && photoFileForCamera != null) {
+            val uri = Uri.fromFile(photoFileForCamera)
+            val fileName = PhotoManager.savePhotoFromUri(requireContext(), uri)
+            if (fileName != null) {
+                photoFileNames.add(fileName)
+                photoGridAdapter?.notifyDataSetChanged()
+                currentDialogPhotoGrid?.visibility = View.VISIBLE
+            } else {
+                Toast.makeText(requireContext(), "Fotoğraf kaydedilemedi", Toast.LENGTH_SHORT).show()
+            }
+            photoFileForCamera?.delete()
+            photoFileForCamera = null
+        }
+    }
+
+    private val galleryLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        uri?.let {
+            val fileName = PhotoManager.savePhotoFromUri(requireContext(), it)
+            if (fileName != null) {
+                photoFileNames.add(fileName)
+                photoGridAdapter?.notifyDataSetChanged()
+                currentDialogPhotoGrid?.visibility = View.VISIBLE
+            } else {
+                Toast.makeText(requireContext(), "Fotoğraf kaydedilemedi", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private val cameraPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            launchCamera()
+        } else {
+            Toast.makeText(requireContext(), "Kamera izni gerekli", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val galleryPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            launchGallery()
+        } else {
+            Toast.makeText(requireContext(), "Galeri izni gerekli", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private var currentDialogPhotoGrid: RecyclerView? = null
+
+    // Photo adapter
+    private inner class MilestonePhotoAdapter : RecyclerView.Adapter<MilestonePhotoAdapter.PhotoViewHolder>() {
+        
+        inner class PhotoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+            val ivPhoto: ImageView = itemView.findViewById(R.id.ivPhoto)
+            val btnDeletePhoto: ImageView = itemView.findViewById(R.id.btnDeletePhoto)
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PhotoViewHolder {
+            val view = LayoutInflater.from(parent.context).inflate(R.layout.item_milestone_photo, parent, false)
+            return PhotoViewHolder(view)
+        }
+
+        override fun onBindViewHolder(holder: PhotoViewHolder, position: Int) {
+            val fileName = photoFileNames[position]
+            
+            // Load thumbnail
+            lifecycleScope.launch(Dispatchers.IO) {
+                val thumbnail = PhotoManager.loadThumbnail(requireContext(), fileName, 200)
+                withContext(Dispatchers.Main) {
+                    if (thumbnail != null && _binding != null) {
+                        holder.ivPhoto.setImageBitmap(thumbnail)
+                    }
+                }
+            }
+
+            holder.btnDeletePhoto.setOnClickListener {
+                deletePhotoAtIndex(position)
+            }
+        }
+
+        override fun getItemCount(): Int = photoFileNames.size
+    }
+
+    private fun launchCamera() {
+        try {
+            val photosDir = File(requireContext().filesDir, "milestones")
+            if (!photosDir.exists()) {
+                photosDir.mkdirs()
+            }
+
+            val tempFile = File(photosDir, "temp_${System.currentTimeMillis()}.jpg")
+            photoFileForCamera = tempFile
+
+            val photoUri = FileProvider.getUriForFile(
+                requireContext(),
+                "com.atel.fileprovider",
+                tempFile
+            )
+
+            cameraLauncher.launch(photoUri)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(requireContext(), "Kamera başlatılamadı", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun launchGallery() {
+        galleryLauncher.launch("image/*")
+    }
+
+    private fun deletePhotoAtIndex(index: Int) {
+        if (index < 0 || index >= photoFileNames.size) return
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Fotoğrafı Sil")
+            .setMessage("Bu fotoğrafı silmek istediğinize emin misiniz?")
+            .setPositiveButton("Sil") { _, _ ->
+                val fileName = photoFileNames[index]
+                PhotoManager.deletePhoto(requireContext(), fileName)
+                photoFileNames.removeAt(index)
+                photoGridAdapter?.notifyItemRemoved(index)
+                
+                if (photoFileNames.isEmpty()) {
+                    currentDialogPhotoGrid?.visibility = View.GONE
+                }
+            }
+            .setNegativeButton("İptal", null)
+            .show()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -64,6 +212,38 @@ class MilestonesFragment : Fragment() {
         val etDescription = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etMilestoneDescription)
         val btnCancel = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancel)
         val btnSave = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSave)
+        val btnAddPhotoCamera = dialogView.findViewById<com.google.android.material.card.MaterialCardView>(R.id.btnAddPhotoCamera)
+        val btnAddPhotoGallery = dialogView.findViewById<com.google.android.material.card.MaterialCardView>(R.id.btnAddPhotoGallery)
+        val rvPhotos = dialogView.findViewById<RecyclerView>(R.id.rvPhotos)
+
+        // Setup photo grid
+        photoFileNames.clear()
+        photoGridAdapter = MilestonePhotoAdapter()
+        currentDialogPhotoGrid = rvPhotos
+        rvPhotos.layoutManager = GridLayoutManager(requireContext(), 4)
+        rvPhotos.adapter = photoGridAdapter
+
+        btnAddPhotoCamera.setOnClickListener {
+            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                launchCamera()
+            } else {
+                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            }
+        }
+
+        btnAddPhotoGallery.setOnClickListener {
+            val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                Manifest.permission.READ_MEDIA_IMAGES
+            } else {
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            }
+
+            if (ContextCompat.checkSelfPermission(requireContext(), permission) == PackageManager.PERMISSION_GRANTED) {
+                launchGallery()
+            } else {
+                galleryPermissionLauncher.launch(permission)
+            }
+        }
 
         val dateFormat = java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale("tr"))
         var selectedDate = System.currentTimeMillis()
@@ -141,13 +321,16 @@ class MilestonesFragment : Fragment() {
                     0
                 }
 
+                // Convert photo filenames to JSON array
+                val photosJson = JSONArray(photoFileNames).toString()
+
                 val milestone = Milestone(
                     type = type,
                     title = title,
                     description = description ?: "",
                     date = selectedDate,
                     ageInDays = ageInDays,
-                    photos = "",
+                    photos = photosJson,
                     celebrated = false
                 )
 
@@ -171,7 +354,8 @@ class MilestonesFragment : Fragment() {
         adapter = MilestoneAdapter(
             milestones = emptyList(),
             onEdit = { milestone -> editMilestone(milestone) },
-            onShare = { milestone -> shareMilestone(milestone) }
+            onShare = { milestone -> shareMilestone(milestone) },
+            lifecycleScope = viewLifecycleOwner.lifecycleScope
         )
         binding.rvMilestones.apply {
             layoutManager = LinearLayoutManager(requireContext())

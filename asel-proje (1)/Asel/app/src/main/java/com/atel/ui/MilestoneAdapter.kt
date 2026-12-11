@@ -1,18 +1,29 @@
 package com.atel.ui
 
+import android.graphics.Bitmap
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import androidx.lifecycle.LifecycleCoroutineScope
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.atel.R
 import com.atel.data.Milestone
+import com.atel.data.PhotoManager
 import com.atel.databinding.ItemMilestoneBinding
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import java.text.SimpleDateFormat
 import java.util.*
 
 class MilestoneAdapter(
     private var milestones: List<Milestone>,
     private val onEdit: (Milestone) -> Unit,
-    private val onShare: (Milestone) -> Unit
+    private val onShare: (Milestone) -> Unit,
+    private val lifecycleScope: LifecycleCoroutineScope
 ) : RecyclerView.Adapter<MilestoneAdapter.ViewHolder>() {
 
     private val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale("tr"))
@@ -62,10 +73,60 @@ class MilestoneAdapter(
                 btnEdit.attachSpringPress { onEdit(milestone) }
                 btnShare.attachSpringPress { onShare(milestone) }
 
-                // Photos (TODO: implement photo grid)
-                rvMilestonePhotos.visibility = View.GONE
+                // Photos
+                val photoFileNames = try {
+                    val jsonArray = JSONArray(milestone.photos)
+                    (0 until jsonArray.length()).map { jsonArray.getString(it) }
+                } catch (e: Exception) {
+                    emptyList()
+                }
+
+                if (photoFileNames.isEmpty()) {
+                    rvMilestonePhotos.visibility = View.GONE
+                } else {
+                    rvMilestonePhotos.visibility = View.VISIBLE
+                    rvMilestonePhotos.layoutManager = GridLayoutManager(itemView.context, 4)
+                    rvMilestonePhotos.adapter = MilestonePhotoDisplayAdapter(photoFileNames, lifecycleScope, itemView.context)
+                }
             }
         }
+    }
+
+    // Inner adapter for displaying photos in milestone items
+    private class MilestonePhotoDisplayAdapter(
+        private val photoFileNames: List<String>,
+        private val lifecycleScope: LifecycleCoroutineScope,
+        private val context: android.content.Context
+    ) : RecyclerView.Adapter<MilestonePhotoDisplayAdapter.PhotoViewHolder>() {
+
+        inner class PhotoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+            val ivPhoto: ImageView = itemView.findViewById(R.id.ivPhoto)
+            val btnDeletePhoto: ImageView = itemView.findViewById(R.id.btnDeletePhoto)
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PhotoViewHolder {
+            val view = LayoutInflater.from(parent.context).inflate(R.layout.item_milestone_photo, parent, false)
+            return PhotoViewHolder(view)
+        }
+
+        override fun onBindViewHolder(holder: PhotoViewHolder, position: Int) {
+            val fileName = photoFileNames[position]
+            
+            // Hide delete button in display mode
+            holder.btnDeletePhoto.visibility = View.GONE
+
+            // Load thumbnail
+            lifecycleScope.launch(Dispatchers.IO) {
+                val thumbnail = PhotoManager.loadThumbnail(context, fileName, 200)
+                withContext(Dispatchers.Main) {
+                    if (thumbnail != null) {
+                        holder.ivPhoto.setImageBitmap(thumbnail)
+                    }
+                }
+            }
+        }
+
+        override fun getItemCount(): Int = photoFileNames.size
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
