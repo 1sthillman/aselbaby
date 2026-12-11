@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("kotlin-kapt")
+    id("org.jetbrains.kotlin.plugin.compose") version "2.1.0"
 }
 android {
     namespace = "com.atel"
@@ -20,10 +21,42 @@ android {
     androidResources { noCompress += "tflite" }
     buildFeatures {
         viewBinding = true
+        compose = true
     }
 }
 kotlin { jvmToolchain(17) }
 dependencies { 
+    // Jetpack Compose BOM (Bill of Materials)
+    val composeBom = platform("androidx.compose:compose-bom:2024.11.00")
+    implementation(composeBom)
+    androidTestImplementation(composeBom)
+    
+    // Compose Core
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    
+    // Material 3 for Compose
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    
+    // Compose Activity & ViewModel
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    
+    // Compose Navigation
+    implementation("androidx.navigation:navigation-compose:2.8.5")
+    
+    // Compose integration with existing libraries
+    implementation("androidx.compose.runtime:runtime-livedata")
+    implementation("com.google.accompanist:accompanist-systemuicontroller:0.36.0")
+    
+    // Coil for Compose (Image Loading)
+    implementation("io.coil-kt:coil-compose:2.7.0")
+    
     // TensorFlow Lite - temporarily using older version compatible with Java 17
     implementation("org.tensorflow:tensorflow-lite:2.14.0")
     implementation("androidx.core:core-ktx:1.15.0")

@@ -46,6 +46,6 @@
 
     <fragment
         android:id="@+id/navigation_milestones"
-        android:name="com.atel.ui.MilestonesFragment"
+        android:name="com.atel.ui.MilestonesFragmentCompose"
         android:label="İlk Anlar" />
 </navigation>
