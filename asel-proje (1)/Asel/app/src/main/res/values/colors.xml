@@ -140,4 +140,16 @@
     
     <color name="category_other_bg">#F2EEFC</color>
     <color name="category_other_stroke">#9CA5FF</color>
+
+    <!-- Reminder History Status Colors -->
+    <color name="reminder_completed">#3EC99E</color>
+    <color name="reminder_skipped">#FFCA4B</color>
+    <color name="reminder_missed">#FF4D6D</color>
+
+    <!-- Reminder Type Colors (for history badge) -->
+    <color name="reminder_medicine">#FF88A4</color>
+    <color name="reminder_vitamin">#FFCA4B</color>
+    <color name="reminder_food">#3EC99E</color>
+    <color name="reminder_diaper">#636AE8</color>
+    <color name="reminder_other">#9CA5FF</color>
 </resources>

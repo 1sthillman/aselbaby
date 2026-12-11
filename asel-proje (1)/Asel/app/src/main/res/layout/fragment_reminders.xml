@@ -33,7 +33,44 @@
             android:text="İlaç, vitamin, mama ve bakım rutinleri"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="13sp" />
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tabLayout"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            app:tabMode="fixed"
+            app:tabTextAppearance="@style/TextAppearance.Material3.BodyMedium"
+            app:tabIndicatorColor="?attr/colorPrimary"
+            app:tabSelectedTextColor="?attr/colorPrimary"
+            app:tabTextColor="?attr/colorOnSurfaceVariant">
+
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Aktif" />
+
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Geçmiş" />
+        </com.google.android.material.tabs.TabLayout>
     </LinearLayout>
+
+    <!-- Reminder History RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvReminderHistory"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="16dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="180dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/headerReminders" />
 
     <LinearLayout
         android:id="@+id/layoutEmpty"
@@ -83,7 +120,7 @@
         android:layout_marginTop="16dp"
         android:clipToPadding="false"
         android:paddingHorizontal="20dp"
-        android:paddingBottom="160dp"
+        android:paddingBottom="180dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -95,7 +132,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="20dp"
-        android:layout_marginBottom="104dp"
+        android:layout_marginBottom="140dp"
         android:text="Yeni Ekle"
         android:textAllCaps="false"
         app:backgroundTint="@color/nursery_gold"

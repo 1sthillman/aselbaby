@@ -36,6 +36,8 @@ class RemindersFragment : Fragment() {
 
     private lateinit var database: AselDatabase
     private lateinit var adapter: RemindersAdapter
+    private lateinit var historyAdapter: ReminderHistoryAdapter
+    private var currentTab = 0 // 0 = Aktif, 1 = Geçmiş
 
     private val notifPermLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -59,12 +61,42 @@ class RemindersFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         database = AselDatabase.getInstance(requireContext())
+        
+        // Setup Reminder adapter
         binding.rvReminders.layoutManager = LinearLayoutManager(requireContext())
-
         adapter = RemindersAdapter(emptyList(), database, viewLifecycleOwner.lifecycleScope) { reminder ->
             showReminderActionsDialog(reminder)
         }
         binding.rvReminders.adapter = adapter
+
+        // Setup History adapter
+        binding.rvReminderHistory.layoutManager = LinearLayoutManager(requireContext())
+        historyAdapter = ReminderHistoryAdapter(emptyList())
+        binding.rvReminderHistory.adapter = historyAdapter
+
+        // Setup tabs
+        binding.tabLayout.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: com.google.android.material.tabs.TabLayout.Tab) {
+                currentTab = tab.position
+                when (tab.position) {
+                    0 -> {
+                        binding.rvReminders.visibility = View.VISIBLE
+                        binding.rvReminderHistory.visibility = View.GONE
+                        binding.fabAddReminder.visibility = View.VISIBLE
+                        loadReminders()
+                    }
+                    1 -> {
+                        binding.rvReminders.visibility = View.GONE
+                        binding.rvReminderHistory.visibility = View.VISIBLE
+                        binding.fabAddReminder.visibility = View.GONE
+                        loadReminderHistory()
+                    }
+                }
+            }
+
+            override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab) {}
+            override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab) {}
+        })
 
         binding.fabAddReminder.attachSpringPress {
             if (Build.VERSION.SDK_INT >= 33 &&
@@ -272,22 +304,34 @@ class RemindersFragment : Fragment() {
         }
     }
 
+    private fun loadReminderHistory() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val history = withContext(Dispatchers.IO) {
+                database.reminderHistoryDao().getRecentHistory(100)
+            }
+
+            if (_binding == null) return@launch
+
+            historyAdapter.updateData(history)
+        }
+    }
+
     private fun showSoundPickerDialog(onSoundSelected: (String) -> Unit) {
         val sounds = listOf(
-            "default" to "📱 Telefon Varsayılanı",
-            "notif_baby_papa" to "👶 Baby Papa",
-            "notif_patrick" to "😎 Patrick Jane",
-            "notif_horror" to "👻 Horror Meme",
-            "notif_meow" to "🐱 Meow",
-            "notif_kante" to "⚽ Kanté",
-            "notif_caresiz" to "🎭 Çaresiz",
-            "notif_yarab" to "🤲 Ya Rab",
-            "notif_ne_diyo" to "😲 Ne Diyo",
-            "notif_sweet" to "🚬 Sweet Cigaret"
+            "default" to "Telefon Varsayılanı",
+            "notif_baby_papa" to "Baby Papa",
+            "notif_patrick" to "Patrick Jane",
+            "notif_horror" to "Horror Meme",
+            "notif_meow" to "Meow",
+            "notif_kante" to "Kanté",
+            "notif_caresiz" to "Çaresiz",
+            "notif_yarab" to "Ya Rab",
+            "notif_ne_diyo" to "Ne Diyo",
+            "notif_sweet" to "Sweet Cigaret"
         )
 
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("🔔 Bildirim Sesi Seç")
+            .setTitle("Bildirim Sesi Seç")
             .setItems(sounds.map { it.second }.toTypedArray()) { _, which ->
                 onSoundSelected(sounds[which].first)
             }
@@ -297,17 +341,17 @@ class RemindersFragment : Fragment() {
 
     private fun updateSoundLabel(textView: TextView, soundKey: String) {
         val label = when (soundKey) {
-            "default" -> "🎵 Telefon Varsayılanı"
-            "notif_baby_papa" -> "👶 Baby Papa"
-            "notif_patrick" -> "😎 Patrick Jane"
-            "notif_horror" -> "👻 Horror Meme"
-            "notif_meow" -> "🐱 Meow"
-            "notif_kante" -> "⚽ Kanté"
-            "notif_caresiz" -> "🎭 Çaresiz"
-            "notif_yarab" -> "🤲 Ya Rab"
-            "notif_ne_diyo" -> "😲 Ne Diyo"
-            "notif_sweet" -> "🚬 Sweet Cigaret"
-            else -> "🎵 Telefon Varsayılanı"
+            "default" -> "Telefon Varsayılanı"
+            "notif_baby_papa" -> "Baby Papa"
+            "notif_patrick" -> "Patrick Jane"
+            "notif_horror" -> "Horror Meme"
+            "notif_meow" -> "Meow"
+            "notif_kante" -> "Kanté"
+            "notif_caresiz" -> "Çaresiz"
+            "notif_yarab" -> "Ya Rab"
+            "notif_ne_diyo" -> "Ne Diyo"
+            "notif_sweet" -> "Sweet Cigaret"
+            else -> "Telefon Varsayılanı"
         }
         textView.text = "Seçili: $label"
     }

@@ -56,6 +56,54 @@ class StatsFragment : Fragment() {
         loadStats()
     }
 
+    private fun analyzeAndShowInsights() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val last7Days = withContext(Dispatchers.IO) {
+                database.dailyStatsDao().getRecentStats(7)
+            }
+            val previous7Days = withContext(Dispatchers.IO) {
+                database.dailyStatsDao().getRecentStats(14).takeLast(7)
+            }
+
+            if (_binding == null || last7Days.isEmpty()) return@launch
+
+            // Haftalık karşılaştırma analizi
+            val thisWeekTotal = last7Days.sumOf { it.cryCount }
+            val lastWeekTotal = previous7Days.sumOf { it.cryCount }
+
+            val insight = when {
+                thisWeekTotal == 0 -> "Harika! Bu hafta hiç ağlama kaydı yok."
+                lastWeekTotal == 0 -> "Bu hafta $thisWeekTotal kez ağlama kaydedildi."
+                thisWeekTotal < lastWeekTotal -> {
+                    val decrease = ((lastWeekTotal - thisWeekTotal) * 100.0 / lastWeekTotal).toInt()
+                    "Bu hafta geçen haftaya göre %$decrease daha az ağladı! Harika gelişme."
+                }
+                thisWeekTotal > lastWeekTotal -> {
+                    val increase = ((thisWeekTotal - lastWeekTotal) * 100.0 / lastWeekTotal).toInt()
+                    "Bu hafta geçen haftaya göre %$increase daha fazla ağladı. Daha fazla ilgi gerekebilir."
+                }
+                else -> "Bu hafta geçen hafta ile benzer bir dönem geçirdiniz."
+            }
+
+            // En yoğun saat analizi
+            val busiestHours = last7Days.mapNotNull { 
+                if (it.busiestHour >= 0) it.busiestHour else null 
+            }
+            if (busiestHours.isNotEmpty()) {
+                val avgBusiestHour = busiestHours.average().toInt()
+                val hourInsight = when (avgBusiestHour) {
+                    in 0..5 -> "Bebeğiniz genellikle gece yarısı ($avgBusiestHour:00) ağlıyor. Gece rutini geliştirilebilir."
+                    in 6..11 -> "Bebeğiniz genellikle sabah ($avgBusiestHour:00) huysuzlanıyor."
+                    in 12..17 -> "Bebeğiniz genellikle öğleden sonra ($avgBusiestHour:00) ağlıyor."
+                    else -> "Bebeğiniz genellikle akşam ($avgBusiestHour:00) ağlıyor. Akşam rutini oluşturun."
+                }
+                
+                // TODO: Display insights in UI (can add a card in layout)
+                android.util.Log.d("StatsInsight", "$insight\n$hourInsight")
+            }
+        }
+    }
+
     private fun setupCharts() {
         val labelColor = MaterialColors.getColor(
             requireContext(),
@@ -138,6 +186,7 @@ class StatsFragment : Fragment() {
 
             loadWeeklyStats()
             loadHourlyStats()
+            analyzeAndShowInsights()
         }
     }
 

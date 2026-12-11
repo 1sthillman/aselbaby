@@ -10,7 +10,11 @@ import androidx.work.*
 import com.atel.MainActivity
 import com.atel.data.AselDatabase
 import com.atel.data.Reminder
+import com.atel.data.ReminderHistory
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -45,6 +49,22 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
     private fun showNotification(reminder: Reminder) {
         val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        // Geçmişe kaydet
+        val db = AselDatabase.getInstance(applicationContext)
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+            db.reminderHistoryDao().insertHistory(
+                ReminderHistory(
+                    reminderId = reminder.id,
+                    reminderTitle = reminder.title,
+                    reminderType = reminder.type,
+                    scheduledTime = System.currentTimeMillis(),
+                    completedTime = System.currentTimeMillis(),
+                    status = "completed",
+                    notes = ""
+                )
+            )
+        }
 
         // Ses URI'sini belirle
         val (soundUri, soundKey) = when {
