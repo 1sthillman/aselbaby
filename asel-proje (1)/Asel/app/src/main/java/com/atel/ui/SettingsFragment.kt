@@ -90,8 +90,15 @@ class SettingsFragment : Fragment() {
         binding.switchNotifications.isChecked = settings.notificationsEnabled
         binding.switchSound.isChecked = settings.soundEnabled
         binding.switchVibration.isChecked = settings.vibrationEnabled
+        binding.switchAutoListen.isChecked = settings.autoListenOnCry
 
+        updateCardVisibility()
         setupAutoLullabyListener()
+    }
+
+    private fun updateCardVisibility() {
+        // Auto Listen kartı sadece Ebeveyn modunda görünsün
+        binding.cardAutoListen.visibility = if (settings.role == Role.PARENT) View.VISIBLE else View.GONE
     }
 
     private fun setupAutoLullabyListener() {
@@ -131,6 +138,7 @@ class SettingsFragment : Fragment() {
                 if (settings.wantRunning) {
                     startSelectedService(newRole == Role.BABY)
                 }
+                updateCardVisibility()
             }
         }
 
@@ -167,6 +175,15 @@ class SettingsFragment : Fragment() {
 
         binding.switchVibration.setOnCheckedChangeListener { _, isChecked ->
             settings.vibrationEnabled = isChecked
+        }
+
+        binding.switchAutoListen.setOnCheckedChangeListener { _, isChecked ->
+            settings.autoListenOnCry = isChecked
+            Toast.makeText(
+                context,
+                if (isChecked) "Ağlama algılandığında otomatik dinleme açıldı" else "Otomatik dinleme kapatıldı",
+                Toast.LENGTH_SHORT
+            ).show()
         }
 
         binding.btnStartService.attachSpringPress {

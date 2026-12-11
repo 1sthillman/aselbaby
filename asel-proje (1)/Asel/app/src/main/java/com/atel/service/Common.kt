@@ -31,6 +31,7 @@ object Hub {
     @Volatile var micSilent = false
     @Volatile var running = false
     @Volatile var lullabyPlaying = false
+    @Volatile var autoListening = false // Otomatik dinleme aktif mi?
 
     fun set(m: Mood, h: String, s: String = "") {
         mood = m

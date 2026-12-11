@@ -72,4 +72,9 @@ class AselSettings(private val kv: KV) {
     var pendingAudioSync: Boolean
         get() = kv.getBoolean("pending_audio_sync", false)
         set(v) = kv.putBoolean("pending_audio_sync", v)
+
+    /** Ağlama algılandığında otomatik canlı dinleme başlat */
+    var autoListenOnCry: Boolean
+        get() = kv.getBoolean("auto_listen_on_cry", true)
+        set(v) = kv.putBoolean("auto_listen_on_cry", v)
 }

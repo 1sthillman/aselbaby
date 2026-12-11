@@ -129,6 +129,61 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Auto Listen on Cry Card (EBEVEYN İÇİN) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardAutoListen"
+            style="@style/Widget.Atel.NurseryCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:contentDescription="Dinle"
+                        android:src="@drawable/ic_cute_headphones" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:fontFamily="sans-serif-bold"
+                        android:text="Otomatik Canlı Dinleme"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="16sp" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchAutoListen"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:checked="true"
+                    android:text="Ağlama algılandığında otomatik dinle"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Açıkken bebeğin ağladığı algılandığında canlı ses akışı otomatik olarak başlatılır ve 30 saniye boyunca dinlersiniz. Bildirime tıklayarak Dinle sayfasına geçebilirsiniz."
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Cry Detection Sensitivity Card -->
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.Atel.NurseryCard"

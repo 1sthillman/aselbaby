@@ -1,5 +1,6 @@
 package com.atel.service
 
+import android.annotation.SuppressLint
 import android.app.*
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -127,6 +128,13 @@ class ParentService : Service() {
                             log.add(AselEvent.Type.CRY, m.prob)
                             recordCryEventToDb(m.prob)
                             ring("Bebek ağlıyor")
+                            
+                            // Otomatik dinleme ayarı aktifse -> Canlı ses akışı başlat
+                            if (settings.autoListenOnCry) {
+                                Thread {
+                                    startAutoListening()
+                                }.start()
+                            }
                         }
                         if (m !is Msg.Beat) continue
                         Hub.level = m.level
@@ -224,11 +232,72 @@ class ParentService : Service() {
         Thread { runCatching { channel?.send(Msg.Feedback(cry)) } }.start()
     }
 
+    /**
+     * Ağlama algılandığında otomatik olarak canlı ses akışı başlatır.
+     * Ses akışını 30 saniye boyunca dinler, sonra otomatik kapatır.
+     */
+    @SuppressLint("MissingPermission")
+    private fun startAutoListening() {
+        if (Hub.autoListening) return // Zaten dinleniyor
+        
+        try {
+            val stream = Link.openAudioStream() ?: return
+            Hub.autoListening = true
+            
+            val track = AudioTrack(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build(),
+                AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(16000)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build(),
+                32000,
+                AudioTrack.MODE_STREAM,
+                AudioManager.AUDIO_SESSION_ID_GENERATE
+            )
+            
+            track.setVolume(1.0f)
+            track.play()
+            
+            val startTime = System.currentTimeMillis()
+            val maxDuration = 30_000L // 30 saniye otomatik dinleme
+            
+            while (Hub.autoListening && System.currentTimeMillis() - startTime < maxDuration) {
+                try {
+                    val chunk = stream.second.receiveBytes()
+                    if (chunk.size < 32) break
+                    
+                    val shorts = ShortArray(chunk.size / 2)
+                    java.nio.ByteBuffer.wrap(chunk)
+                        .order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                        .asShortBuffer()
+                        .get(shorts)
+                    
+                    track.write(shorts, 0, shorts.size)
+                } catch (e: Exception) {
+                    break
+                }
+            }
+            
+            track.stop()
+            track.release()
+            stream.first.close()
+        } catch (e: Exception) {
+            // Hata durumunda sessizce dön
+        } finally {
+            Hub.autoListening = false
+        }
+    }
+
     override fun onDestroy() {
         run = false
         Hub.running = false
         Hub.connected = false
         Hub.lullabyPlaying = false
+        Hub.autoListening = false
         Hub.level = 0f
         Hub.set(Mood.SLEEP, "Asel uyuyor", "İzlemeyi başlatmak için dokunun")
         Link.setChannel(null)
