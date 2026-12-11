@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Glow -->
+    <path
+        android:fillColor="#FF88A4"
+        android:fillAlpha="0.18"
+        android:pathData="M24,4a20,20 0,1 1,0 40a20,20 0,1 1,0 -40z" />
+    <!-- QR Squares -->
+    <path
+        android:fillColor="#FF6B93"
+        android:pathData="M14,14 h8 v8 h-8z M16.5,16.5 v3 h3 v-3z" />
+    <path
+        android:fillColor="#636AE8"
+        android:pathData="M26,14 h8 v8 h-8z M28.5,16.5 v3 h3 v-3z" />
+    <path
+        android:fillColor="#636AE8"
+        android:pathData="M14,26 h8 v8 h-8z M16.5,28.5 v3 h3 v-3z" />
+    <path
+        android:fillColor="#FFCA4B"
+        android:pathData="M26,26 h3.5 v3.5 h-3.5z M30.5,30.5 h3.5 v3.5 h-3.5z M26,31 h3 v3 h-3z M31,26 h3 v3 h-3z" />
+</vector>

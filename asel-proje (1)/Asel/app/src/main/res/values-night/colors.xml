@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Semantic Nursery Tokens (Dark) -->
+    <color name="nursery_card_surface">#232047</color>
+    <color name="nursery_card_stroke">#39356B</color>
+    <color name="nursery_nav_surface">#F2232047</color>
+    <color name="nursery_nav_stroke">#3D3870</color>
+    <color name="nursery_nav_indicator">#37346E</color>
+    <color name="nursery_chip_surface">#2E2B5C</color>
+
+    <color name="tile_listen_start">#2A2E66</color>
+    <color name="tile_listen_end">#1F3759</color>
+    <color name="tile_listen_ink">#DCE3FF</color>
+
+    <color name="tile_lullaby_start">#442F47</color>
+    <color name="tile_lullaby_end">#47293D</color>
+    <color name="tile_lullaby_ink">#FFE4C4</color>
+
+    <color name="tile_record_start">#183E45</color>
+    <color name="tile_record_end">#1B3654</color>
+    <color name="tile_record_ink">#C8FAEA</color>
+
+    <color name="tile_pair_start">#482442</color>
+    <color name="tile_pair_end">#32275C</color>
+    <color name="tile_pair_ink">#FFD9E6</color>
+
+    <color name="nursery_gold">#FFD666</color>
+    <color name="nursery_gold_deep">#D99416</color>
+    <color name="nursery_gold_ink">#2B1B00</color>
+    <color name="nursery_gold_soft">#3B3124</color>
+</resources>

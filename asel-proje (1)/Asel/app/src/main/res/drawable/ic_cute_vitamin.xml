@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:fillColor="#FFF4D2"
+        android:pathData="M20,3a17,17 0,1 1,0 34a17,17 0,1 1,0 -34z" />
+    <!-- Sun / Vitamin Drop -->
+    <path
+        android:fillColor="#FFCA4B"
+        android:pathData="M20,10 C20,10 27,18 27,23 a7,7 0,1 1,-14 0 C13,18 20,10 20,10z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.6"
+        android:pathData="M17.5,20 a1.5,2.8 0,1 1,0 0.01z" />
+</vector>

@@ -1,0 +1,127 @@
+package com.atel.reminder
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import androidx.core.app.NotificationCompat
+import androidx.work.*
+import com.atel.MainActivity
+import com.atel.data.AselDatabase
+import com.atel.data.Reminder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.*
+import java.util.concurrent.TimeUnit
+
+class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        try {
+            val reminderId = inputData.getLong("reminder_id", -1)
+            if (reminderId == -1L) return@withContext Result.failure()
+
+            val db = AselDatabase.getInstance(applicationContext)
+            val reminders = db.reminderDao().getActiveReminders()
+            val reminder = reminders.firstOrNull { it.id == reminderId } ?: return@withContext Result.success()
+
+            // Convert Calendar.DAY_OF_WEEK (Sun=1, Mon=2..Sat=7) to ISO (Mon=1..Sun=7)
+            val calDay = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
+            val isoDay = if (calDay == Calendar.SUNDAY) 7 else calDay - 1
+
+            if (reminder.days.contains(isoDay.toString())) {
+                showNotification(reminder)
+                db.reminderDao().updateReminder(reminder.copy(lastTriggered = System.currentTimeMillis()))
+            }
+
+            // Reschedule for tomorrow
+            schedule(applicationContext, reminder, forceNextDay = true)
+            Result.success()
+        } catch (e: Exception) {
+            Result.failure()
+        }
+    }
+
+    private fun showNotification(reminder: Reminder) {
+        val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        val channel = NotificationChannel(
+            "reminders",
+            "Hatırlatmalar",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "İlaç, vitamin ve bakım hatırlatmaları"
+            enableVibration(true)
+            setShowBadge(true)
+        }
+        notificationManager.createNotificationChannel(channel)
+
+        val intent = Intent(applicationContext, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("open_reminders", true)
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            applicationContext,
+            reminder.id.toInt(),
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        val notification = NotificationCompat.Builder(applicationContext, "reminders")
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle("${reminder.icon} ${reminder.title}")
+            .setContentText(
+                when {
+                    reminder.description.isNotEmpty() -> reminder.description
+                    reminder.notes.isNotEmpty() -> reminder.notes
+                    else -> "Hatırlatma zamanı!"
+                }
+            )
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .build()
+
+        notificationManager.notify(1000 + reminder.id.toInt(), notification)
+    }
+
+    companion object {
+        fun schedule(context: Context, reminder: Reminder, forceNextDay: Boolean = false) {
+            if (!reminder.enabled) return
+
+            val parts = reminder.time.split(":")
+            val hour = parts.getOrNull(0)?.toIntOrNull() ?: reminder.hour
+            val minute = parts.getOrNull(1)?.toIntOrNull() ?: reminder.minute
+
+            val now = Calendar.getInstance()
+            val target = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, hour)
+                set(Calendar.MINUTE, minute)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+                if (forceNextDay || !after(now)) {
+                    add(Calendar.DAY_OF_MONTH, 1)
+                }
+            }
+
+            val delay = (target.timeInMillis - now.timeInMillis).coerceAtLeast(1000L)
+
+            val workRequest = OneTimeWorkRequestBuilder<ReminderWorker>()
+                .setInitialDelay(delay, TimeUnit.MILLISECONDS)
+                .setInputData(workDataOf("reminder_id" to reminder.id))
+                .build()
+
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                "reminder_${reminder.id}",
+                ExistingWorkPolicy.REPLACE,
+                workRequest
+            )
+        }
+
+        fun cancel(context: Context, reminderId: Long) {
+            WorkManager.getInstance(context).cancelUniqueWork("reminder_$reminderId")
+        }
+    }
+}

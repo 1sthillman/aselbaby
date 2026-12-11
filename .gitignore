@@ -1,0 +1,22 @@
+# Android build files
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Build directories
+build/
+.gradle/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+
+# IDE files
+.idea/
+*.iml
+.DS_Store
+
+# Local configuration
+local.properties

@@ -1,0 +1,242 @@
+package com.atel.ui
+
+import android.Manifest
+import android.app.TimePickerDialog
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.atel.R
+import com.atel.data.AselDatabase
+import com.atel.data.Reminder
+import com.atel.databinding.FragmentRemindersBinding
+import com.atel.reminder.ReminderWorker
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class RemindersFragment : Fragment() {
+
+    private var _binding: FragmentRemindersBinding? = null
+    private val binding get() = _binding!!
+
+    private lateinit var database: AselDatabase
+    private lateinit var adapter: RemindersAdapter
+
+    private val notifPermLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) {
+            Toast.makeText(requireContext(), "Hatırlatma bildirimleri için izin gerekebilir", Toast.LENGTH_SHORT).show()
+        }
+        showReminderEditorDialog(existing = null)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentRemindersBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        database = AselDatabase.getInstance(requireContext())
+        binding.rvReminders.layoutManager = LinearLayoutManager(requireContext())
+
+        adapter = RemindersAdapter(emptyList(), database, viewLifecycleOwner.lifecycleScope) { reminder ->
+            showReminderActionsDialog(reminder)
+        }
+        binding.rvReminders.adapter = adapter
+
+        binding.fabAddReminder.attachSpringPress {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                showReminderEditorDialog(existing = null)
+            }
+        }
+
+        loadReminders()
+    }
+
+    private fun showReminderEditorDialog(existing: Reminder?) {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_add_reminder, null)
+
+        val etTitle = dialogView.findViewById<TextInputEditText>(R.id.etReminderTitle)
+        val etDescription = dialogView.findViewById<TextInputEditText>(R.id.etReminderDescription)
+        val chipGroupCategory = dialogView.findViewById<ChipGroup>(R.id.chipGroupCategory)
+        val tvTime = dialogView.findViewById<TextView>(R.id.tvSelectedTime)
+        val btnSelectTime = dialogView.findViewById<MaterialButton>(R.id.btnSelectTime)
+        val dayChips = listOf<Chip>(
+            dialogView.findViewById(R.id.cbMonday),
+            dialogView.findViewById(R.id.cbTuesday),
+            dialogView.findViewById(R.id.cbWednesday),
+            dialogView.findViewById(R.id.cbThursday),
+            dialogView.findViewById(R.id.cbFriday),
+            dialogView.findViewById(R.id.cbSaturday),
+            dialogView.findViewById(R.id.cbSunday)
+        )
+
+        var selectedHour = existing?.hour ?: 9
+        var selectedMinute = existing?.minute ?: 0
+
+        if (existing != null) {
+            etTitle.setText(existing.title)
+            etDescription.setText(existing.description)
+            val chipId = when (existing.type) {
+                "medicine" -> R.id.chipCatMedicine
+                "vitamin" -> R.id.chipCatVitamin
+                "food" -> R.id.chipCatFood
+                "diaper" -> R.id.chipCatDiaper
+                else -> R.id.chipCatOther
+            }
+            chipGroupCategory.check(chipId)
+            dayChips.forEachIndexed { index, chip ->
+                chip.isChecked = existing.days.contains((index + 1).toString())
+            }
+        }
+
+        tvTime.text = String.format("%02d:%02d", selectedHour, selectedMinute)
+
+        btnSelectTime.setOnClickListener {
+            TimePickerDialog(requireContext(), { _, hour, minute ->
+                selectedHour = hour
+                selectedMinute = minute
+                tvTime.text = String.format("%02d:%02d", hour, minute)
+            }, selectedHour, selectedMinute, true).show()
+        }
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(if (existing == null) "Yeni Hatırlatma" else "Hatırlatmayı Düzenle")
+            .setView(dialogView)
+            .setPositiveButton("Kaydet") { _, _ ->
+                val title = etTitle.text?.toString()?.trim().orEmpty()
+                if (title.isEmpty()) {
+                    Toast.makeText(requireContext(), "Lütfen başlık girin", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+
+                val selectedDays = dayChips.mapIndexedNotNull { index, chip ->
+                    if (chip.isChecked) (index + 1).toString() else null
+                }.joinToString("")
+
+                if (selectedDays.isEmpty()) {
+                    Toast.makeText(requireContext(), "Lütfen en az bir gün seçin", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+
+                val (typeKey, typeIcon) = when (chipGroupCategory.checkedChipId) {
+                    R.id.chipCatMedicine -> "medicine" to "💊"
+                    R.id.chipCatVitamin -> "vitamin" to "☀️"
+                    R.id.chipCatFood -> "food" to "🍼"
+                    R.id.chipCatDiaper -> "diaper" to "👶"
+                    else -> "other" to "⭐"
+                }
+
+                val reminder = (existing ?: Reminder()).copy(
+                    title = title,
+                    description = etDescription.text?.toString()?.trim().orEmpty(),
+                    type = typeKey,
+                    icon = typeIcon,
+                    hour = selectedHour,
+                    minute = selectedMinute,
+                    time = String.format("%02d:%02d", selectedHour, selectedMinute),
+                    days = selectedDays,
+                    enabled = existing?.enabled ?: true
+                )
+
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val saved = withContext(Dispatchers.IO) {
+                        if (existing == null) {
+                            val id = database.reminderDao().insertReminder(reminder)
+                            reminder.copy(id = id)
+                        } else {
+                            database.reminderDao().updateReminder(reminder)
+                            reminder
+                        }
+                    }
+                    ReminderWorker.schedule(requireContext(), saved)
+                    loadReminders()
+                    Toast.makeText(
+                        requireContext(),
+                        if (existing == null) "Hatırlatma eklendi" else "Hatırlatma güncellendi",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            .setNegativeButton("İptal", null)
+            .show()
+    }
+
+    private fun showReminderActionsDialog(reminder: Reminder) {
+        val options = arrayOf("Düzenle", "Sil")
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("${reminder.icon} ${reminder.title}")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> showReminderEditorDialog(existing = reminder)
+                    1 -> {
+                        MaterialAlertDialogBuilder(requireContext())
+                            .setTitle("Hatırlatmayı Sil")
+                            .setMessage("${reminder.title} hatırlatmasını silmek istediğinize emin misiniz?")
+                            .setPositiveButton("Sil") { _, _ ->
+                                viewLifecycleOwner.lifecycleScope.launch {
+                                    withContext(Dispatchers.IO) {
+                                        database.reminderDao().deleteReminder(reminder)
+                                    }
+                                    ReminderWorker.cancel(requireContext(), reminder.id)
+                                    loadReminders()
+                                    Toast.makeText(requireContext(), "Hatırlatma silindi", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                            .setNegativeButton("İptal", null)
+                            .show()
+                    }
+                }
+            }
+            .show()
+    }
+
+    private fun loadReminders() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val reminders = withContext(Dispatchers.IO) {
+                database.reminderDao().getAllReminders()
+            }
+            if (_binding == null) return@launch
+            if (reminders.isEmpty()) {
+                binding.rvReminders.visibility = View.GONE
+                binding.layoutEmpty.visibility = View.VISIBLE
+            } else {
+                binding.rvReminders.visibility = View.VISIBLE
+                binding.layoutEmpty.visibility = View.GONE
+                adapter.updateReminders(reminders)
+            }
+        }
+    }
+
+    override fun onDestroyView() {
+        _binding = null
+        super.onDestroyView()
+    }
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <!-- Stars -->
+    <path
+        android:fillColor="#FFCA4B"
+        android:pathData="M18,16 l1.4,3 l3.2,0.5 l-2.3,2.2 l0.6,3.2 L18,23.3 l-2.9,1.6 l0.6,-3.2 l-2.3,-2.2 l3.2,-0.5z" />
+    <path
+        android:fillColor="#9CA5FF"
+        android:pathData="M56,18 l1,2.2 l2.4,0.4 l-1.7,1.6 l0.4,2.4 L56,23.4 l-2.1,1.2 l0.4,-2.4 l-1.7,-1.6 l2.4,-0.4z" />
+    <!-- Fluffy Cloud -->
+    <path
+        android:fillColor="#EAE8FF"
+        android:pathData="M21,50 h31 a9,9 0,0 0,2 -17.7 A12,12 0,0 0,31.5 27.5 A10,10 0,0 0,15 35 A8,8 0,0 0,21 50z" />
+    <!-- Sleeping Face on Cloud -->
+    <path
+        android:pathData="M27,39 Q29.5,41.5 32,39 M40,39 Q42.5,41.5 45,39 M34,43 Q36,45 38,43"
+        android:strokeWidth="2"
+        android:strokeColor="#636AE8"
+        android:strokeLineCap="round" />
+    <!-- Cheeks -->
+    <path
+        android:fillColor="#FF88A4"
+        android:fillAlpha="0.55"
+        android:pathData="M25,42.5a2.2,1.4 0,1 1,0 0.01z M47,42.5a2.2,1.4 0,1 1,0 0.01z" />
+</vector>

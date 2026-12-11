@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/navigation_dashboard"
+        android:icon="@drawable/ic_home"
+        android:title="Ana Sayfa" />
+    <item
+        android:id="@+id/navigation_stats"
+        android:icon="@drawable/ic_chart"
+        android:title="İstatistik" />
+    <item
+        android:id="@+id/navigation_listen"
+        android:icon="@drawable/ic_headphones"
+        android:title="Dinle" />
+    <item
+        android:id="@+id/navigation_reminders"
+        android:icon="@drawable/ic_alarm"
+        android:title="Hatırlatma" />
+    <item
+        android:id="@+id/navigation_settings"
+        android:icon="@drawable/ic_settings"
+        android:title="Ayarlar" />
+</menu>

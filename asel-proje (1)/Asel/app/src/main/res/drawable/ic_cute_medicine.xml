@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:fillColor="#FFE6EE"
+        android:pathData="M20,3a17,17 0,1 1,0 34a17,17 0,1 1,0 -34z" />
+    <!-- Pill -->
+    <path
+        android:fillColor="#FF6B93"
+        android:pathData="M13.5,26.5 a5,5 0,0 1,0 -7.07 l4,-4 l7.07,7.07 l-4,4 a5,5 0,0 1,-7.07 0z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M17.5,15.43 l3,-3 a5,5 0,0 1,7.07 7.07 l-3,3z" />
+</vector>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ASEL Dreamy Twilight Nursery Palette -->
+
+    <!-- Brand & Accents (Light) -->
+    <color name="md_theme_light_primary">#636AE8</color>
+    <color name="md_theme_light_onPrimary">#FFFFFF</color>
+    <color name="md_theme_light_primaryContainer">#EAE8FF</color>
+    <color name="md_theme_light_onPrimaryContainer">#1C1954</color>
+
+    <color name="md_theme_light_secondary">#FF88A4</color>
+    <color name="md_theme_light_onSecondary">#FFFFFF</color>
+    <color name="md_theme_light_secondaryContainer">#FFE6EE</color>
+    <color name="md_theme_light_onSecondaryContainer">#4A1023</color>
+
+    <color name="md_theme_light_tertiary">#3EC99E</color>
+    <color name="md_theme_light_onTertiary">#FFFFFF</color>
+    <color name="md_theme_light_tertiaryContainer">#DCF9EF</color>
+    <color name="md_theme_light_onTertiaryContainer">#043D2C</color>
+
+    <!-- Surfaces (Light) -->
+    <color name="md_theme_light_background">#F9F6FF</color>
+    <color name="md_theme_light_onBackground">#23214A</color>
+    <color name="md_theme_light_surface">#F9F6FF</color>
+    <color name="md_theme_light_onSurface">#23214A</color>
+    <color name="md_theme_light_surfaceVariant">#EFEBF9</color>
+    <color name="md_theme_light_onSurfaceVariant">#66638A</color>
+
+    <color name="md_theme_light_error">#FF526B</color>
+    <color name="md_theme_light_onError">#FFFFFF</color>
+    <color name="md_theme_light_errorContainer">#FFE3E8</color>
+    <color name="md_theme_light_onErrorContainer">#5C0918</color>
+
+    <color name="md_theme_light_outline">#B7B3D6</color>
+    <color name="md_theme_light_outlineVariant">#E5E0F5</color>
+
+    <!-- Brand & Accents (Dark - Starry Midnight Nursery) -->
+    <color name="md_theme_dark_primary">#9CA5FF</color>
+    <color name="md_theme_dark_onPrimary">#161B5E</color>
+    <color name="md_theme_dark_primaryContainer">#2D2A62</color>
+    <color name="md_theme_dark_onPrimaryContainer">#EAE8FF</color>
+
+    <color name="md_theme_dark_secondary">#FF9BB4</color>
+    <color name="md_theme_dark_onSecondary">#571228</color>
+    <color name="md_theme_dark_secondaryContainer">#4B2544</color>
+    <color name="md_theme_dark_onSecondaryContainer">#FFE6EE</color>
+
+    <color name="md_theme_dark_tertiary">#62E0B6</color>
+    <color name="md_theme_dark_onTertiary">#003828</color>
+    <color name="md_theme_dark_tertiaryContainer">#18444A</color>
+    <color name="md_theme_dark_onTertiaryContainer">#DCF9EF</color>
+
+    <!-- Surfaces (Dark) -->
+    <color name="md_theme_dark_background">#171533</color>
+    <color name="md_theme_dark_onBackground">#F4F1FF</color>
+    <color name="md_theme_dark_surface">#171533</color>
+    <color name="md_theme_dark_onSurface">#F4F1FF</color>
+    <color name="md_theme_dark_surfaceVariant">#25224A</color>
+    <color name="md_theme_dark_onSurfaceVariant">#B5B1D6</color>
+
+    <color name="md_theme_dark_error">#FF8295</color>
+    <color name="md_theme_dark_onError">#5C0918</color>
+    <color name="md_theme_dark_errorContainer">#5E1A2B</color>
+    <color name="md_theme_dark_onErrorContainer">#FFE3E8</color>
+
+    <color name="md_theme_dark_outline">#6B6794</color>
+    <color name="md_theme_dark_outlineVariant">#363263</color>
+
+    <!-- Semantic Nursery Tokens (Light defaults; overridden in values-night/colors.xml) -->
+    <color name="nursery_card_surface">#FFFFFF</color>
+    <color name="nursery_card_stroke">#EAE4FA</color>
+    <color name="nursery_nav_surface">#F5FFFFFF</color>
+    <color name="nursery_nav_stroke">#E6E0F8</color>
+    <color name="nursery_nav_indicator">#EAE8FF</color>
+    <color name="nursery_chip_surface">#F2EEFC</color>
+
+    <!-- Tile Gradients & Pastels -->
+    <color name="tile_listen_start">#E6E9FF</color>
+    <color name="tile_listen_end">#D7F0FF</color>
+    <color name="tile_listen_ink">#28347A</color>
+
+    <color name="tile_lullaby_start">#FFF0D6</color>
+    <color name="tile_lullaby_end">#FFE2EC</color>
+    <color name="tile_lullaby_ink">#6E3618</color>
+
+    <color name="tile_record_start">#DDFBF1</color>
+    <color name="tile_record_end">#E3F4FF</color>
+    <color name="tile_record_ink">#104B3B</color>
+
+    <color name="tile_pair_start">#FFE5EE</color>
+    <color name="tile_pair_end">#F1E6FF</color>
+    <color name="tile_pair_ink">#6A1D3D</color>
+
+    <!-- Honey Gold & Alert -->
+    <color name="nursery_gold">#FFCA4B</color>
+    <color name="nursery_gold_deep">#E69D18</color>
+    <color name="nursery_gold_ink">#3B2600</color>
+    <color name="nursery_gold_soft">#FFF5D6</color>
+
+    <color name="baby_sleeping">#3EC99E</color>
+    <color name="baby_awake">#FF88A4</color>
+    <color name="baby_crying">#FF4D6D</color>
+    <color name="lullaby_playing">#636AE8</color>
+
+    <color name="scrim">#8014122B</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+
+    <!-- Backward compatibility tokens -->
+    <color name="atel_sunshine">#FFCA4B</color>
+    <color name="atel_sunshine_light">#FFE680</color>
+    <color name="atel_sunshine_deep">#E69D18</color>
+    <color name="atel_sunshine_dark">#E69D18</color>
+    <color name="atel_night">#23214A</color>
+    <color name="atel_night_light">#3D3A6E</color>
+    <color name="atel_cream">#F9F6FF</color>
+    <color name="atel_lavender">#9CA5FF</color>
+    <color name="atel_lavender_deep">#636AE8</color>
+    <color name="atel_lavender_dark">#2D2A62</color>
+    <color name="atel_pink">#FF88A4</color>
+    <color name="atel_success">#3EC99E</color>
+    <color name="atel_text_primary">#23214A</color>
+    <color name="atel_text_on_dark">#F4F1FF</color>
+    <color name="atel_text_on_dark_secondary">#B5B1D6</color>
+    <color name="atel_white">#FFFFFF</color>
+    <color name="atel_glow">#259CA5FF</color>
+</resources>

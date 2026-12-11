@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:fillColor="#EAE8FF"
+        android:pathData="M20,3a17,17 0,1 1,0 34a17,17 0,1 1,0 -34z" />
+    <!-- Starry Bell / Other -->
+    <path
+        android:fillColor="#636AE8"
+        android:pathData="M20,10 l2.7,5.6 l6.2,0.9 l-4.5,4.3 l1.1,6.2 L20,24 l-5.5,3 l1.1,-6.2 l-4.5,-4.3 l6.2,-0.9z" />
+</vector>

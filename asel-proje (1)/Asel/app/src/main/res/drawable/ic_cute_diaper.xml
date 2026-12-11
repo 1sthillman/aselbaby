@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:fillColor="#E2F2FF"
+        android:pathData="M20,3a17,17 0,1 1,0 34a17,17 0,1 1,0 -34z" />
+    <!-- Cute Diaper Shape -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M11,14 h18 v5 c0,6 -4.5,11 -9,11 c-4.5,0 -9,-5 -9,-11z" />
+    <path
+        android:fillColor="#636AE8"
+        android:pathData="M11,14 h5 v4 h-5z M24,14 h5 v4 h-5z" />
+    <path
+        android:fillColor="#FF88A4"
+        android:pathData="M20,21 a2,2 0,1 1,0 4a2,2 0,1 1,0 -4z" />
+</vector>

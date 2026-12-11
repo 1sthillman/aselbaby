@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Glow -->
+    <path
+        android:fillColor="#FFCA4B"
+        android:fillAlpha="0.22"
+        android:pathData="M24,4a20,20 0,1 1,0 40a20,20 0,1 1,0 -40z" />
+    <!-- Crescent Moon -->
+    <path
+        android:fillColor="#FFCA4B"
+        android:pathData="M27,10 C18.5,11 13,18.5 14.5,27 C16,35 23.5,39.5 31.5,37.5 C34,36.8 36,35.5 37.5,34 C31,34.5 25.5,30 24.5,23.5 C23.5,17.5 26.5,12.5 31,10.3 C29.7,10 28.3,9.9 27,10z" />
+    <!-- Musical Note -->
+    <path
+        android:fillColor="#FF88A4"
+        android:pathData="M34,13 v10.5 a3,3 0,1 1,-2 -2.83 V14.5 l7,-2 V21 a3,3 0,1 1,-2 -2.83 V11.5 L34,13z" />
+    <!-- Little Star -->
+    <path
+        android:fillColor="#636AE8"
+        android:pathData="M14,14 l1.1,2.4 l2.6,0.4 l-1.9,1.8 l0.5,2.6 L14,19.9 l-2.3,1.3 l0.5,-2.6 l-1.9,-1.8 l2.6,-0.4z" />
+</vector>

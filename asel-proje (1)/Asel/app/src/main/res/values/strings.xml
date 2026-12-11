@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Asel</string>
+    
+    <!-- Welcome -->
+    <string name="welcome_title">Merhaba, ben Asel 🌟</string>
+    <string name="welcome_subtitle">Bebeğinizi seven akıllı asistan</string>
+    <string name="device_location">Bu telefon nerede duracak?</string>
+    
+    <!-- Roles -->
+    <string name="btn_baby">Bu telefon bebeğin yanında 👶</string>
+    <string name="btn_parent">Bu telefon bende kalacak 🧑‍🍼</string>
+    
+    <!-- Pairing -->
+    <string name="pairing_code_hint">Bebek telefonundaki kod</string>
+    <string name="btn_pair">Eşleştir</string>
+    <string name="btn_back">Geri</string>
+    <string name="code_error">Kod 12 karakter olmalı</string>
+    <string name="pairing_title">Telefonları eşleştir</string>
+    
+    <!-- Status -->
+    <string name="btn_start">Başlat</string>
+    <string name="btn_stop">Durdur</string>
+    <string name="btn_reset_role">Rolü sıfırla</string>
+    <string name="btn_scan_qr">QR Kod Tarat</string>
+    <string name="btn_show_qr">QR Kodu Göster</string>
+    
+    <!-- Alarm -->
+    <string name="btn_mute">Sustur</string>
+    <string name="btn_yes_crying">Evet, ağlıyor</string>
+    <string name="btn_false_alarm">Yanlış alarm</string>
+    
+    <!-- States -->
+    <string name="searching_baby">Bebek telefonu aranıyor</string>
+    <string name="network_requirement">İki telefon aynı Wi-Fi ağında olmalı</string>
+    <string name="connection_lost">Bağlantı koptu</string>
+    <string name="check_baby_phone">Bebeğin yanındaki telefonu kontrol edin</string>
+    <string name="baby_crying">Bebek ağlıyor</string>
+    <string name="connected">Bağlı</string>
+    <string name="baby_sleeping">Atel uyuyor</string>
+    <string name="listening">Dinliyorum</string>
+    <string name="hearing_cry">Ağlama duyuyorum</string>
+    
+    <!-- Permissions -->
+    <string name="permission_fullscreen">Tam ekran alarma izin verin, sonra Başlat\'a dokunun</string>
+    <string name="permission_denied">Atel\'in çalışması için izinleri Ayarlar\'dan açın</string>
+    
+    <!-- Notifications -->
+    <string name="notif_watching">Asel nöbette</string>
+    <string name="notif_listening">Asel bebeği dinliyor - Ses: %.0f%%</string>
+    <string name="notif_connection_lost">Bağlantı koptu</string>
+    <string name="notif_mic_silent">Mikrofon sustu</string>
+    <string name="notif_low_battery">Bebek telefonunun şarjı azaldı</string>
+    <string name="notif_mic_stopped">Mikrofon durdu</string>
+    <string name="notif_restart">Durdurup yeniden başlatın</string>
+    <string name="mic_no_sound">Mikrofondan ses gelmiyor</string>
+    <string name="check_mic">Bebek telefonunu kontrol edin</string>
+    
+    <!-- Channels -->
+    <string name="channel_baby_alarm">Bebek alarmı</string>
+    <string name="channel_watching">Nöbet</string>
+    <string name="channel_baby_listening">Bebek dinleme</string>
+    <string name="channel_resume">Dinlemeye devam</string>
+    
+    <!-- Resume -->
+    <string name="resume_title">Asel şu an dinlemiyor</string>
+    <string name="resume_text">Dinlemeyi yeniden başlatmak için dokunun</string>
+    
+    <!-- Permissions -->
+    <string name="permission_camera">Kamera izni QR kod okutmak için gerekli</string>
+    <string name="permission_mic">Mikrofon izni bebek sesini dinlemek için gerekli</string>
+    <string name="permission_notif">Bildirim izni alarm göndermek için gerekli</string>
+    
+    <!-- Misc -->
+    <string name="battery_level">Bebek telefonu şarjı %%%d</string>
+    <string name="waiting_parent">Ebeveyn telefonu bekleniyor</string>
+    <string name="parent_connected">Ebeveyn telefonu bağlı</string>
+</resources>
