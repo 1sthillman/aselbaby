@@ -124,4 +124,20 @@
     <color name="atel_text_on_dark_secondary">#B5B1D6</color>
     <color name="atel_white">#FFFFFF</color>
     <color name="atel_glow">#259CA5FF</color>
+
+    <!-- Reminder Category Colors (Light) -->
+    <color name="category_medicine_bg">#FFE8F0</color>
+    <color name="category_medicine_stroke">#FF88A4</color>
+    
+    <color name="category_vitamin_bg">#FFF4E0</color>
+    <color name="category_vitamin_stroke">#FFCA4B</color>
+    
+    <color name="category_food_bg">#E0F4FF</color>
+    <color name="category_food_stroke">#3EC99E</color>
+    
+    <color name="category_diaper_bg">#EAE8FF</color>
+    <color name="category_diaper_stroke">#636AE8</color>
+    
+    <color name="category_other_bg">#F2EEFC</color>
+    <color name="category_other_stroke">#9CA5FF</color>
 </resources>

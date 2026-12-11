@@ -101,4 +101,25 @@
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:minHeight">50dp</item>
     </style>
+
+    <!-- Reminder Category Chips -->
+    <style name="Widget.Atel.Chip.Category" parent="Widget.Material3.Chip.Filter">
+        <item name="android:minHeight">44dp</item>
+        <item name="chipCornerRadius">14dp</item>
+        <item name="chipStrokeWidth">2dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="chipMinTouchTargetSize">44dp</item>
+    </style>
+
+    <!-- Day Selection Chips -->
+    <style name="Widget.Atel.Chip.Day" parent="Widget.Material3.Chip.Filter">
+        <item name="android:minHeight">48dp</item>
+        <item name="chipCornerRadius">12dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-bold</item>
+        <item name="chipMinTouchTargetSize">48dp</item>
+        <item name="chipBackgroundColor">@color/chip_day_bg</item>
+        <item name="android:textColor">@color/chip_day_text</item>
+    </style>
 </resources>

@@ -67,15 +67,22 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             }
         }
 
+        // Channel ID benzersiz olmalı - her farklı ses için ayrı channel
+        val channelId = "reminder_${reminder.id}_${System.currentTimeMillis()}"
+        
         val channel = NotificationChannel(
-            "reminders",
-            "Hatırlatmalar",
+            channelId,
+            "Hatırlatma: ${reminder.title}",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = "İlaç, vitamin ve bakım hatırlatmaları"
             enableVibration(true)
             setShowBadge(true)
-            setSound(soundUri, null) // Custom ses ayarla
+            setSound(soundUri, android.media.AudioAttributes.Builder()
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                .build()
+            )
         }
         notificationManager.createNotificationChannel(channel)
 
@@ -90,7 +97,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val notification = NotificationCompat.Builder(applicationContext, "reminders")
+        val notification = NotificationCompat.Builder(applicationContext, channelId)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle("${reminder.icon} ${reminder.title}")
             .setContentText(

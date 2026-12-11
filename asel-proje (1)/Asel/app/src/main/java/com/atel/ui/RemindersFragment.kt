@@ -81,7 +81,9 @@ class RemindersFragment : Fragment() {
     }
 
     private fun showReminderEditorDialog(existing: Reminder?) {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_add_reminder, null)
+        val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(requireContext())
+        val dialogView = layoutInflater.inflate(R.layout.bottom_sheet_add_reminder, null)
+        dialog.setContentView(dialogView)
 
         val etTitle = dialogView.findViewById<TextInputEditText>(R.id.etReminderTitle)
         val etDescription = dialogView.findViewById<TextInputEditText>(R.id.etReminderDescription)
@@ -147,68 +149,76 @@ class RemindersFragment : Fragment() {
             }
         }
 
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(if (existing == null) "Yeni Hatırlatma" else "Hatırlatmayı Düzenle")
-            .setView(dialogView)
-            .setPositiveButton("Kaydet") { _, _ ->
-                val title = etTitle.text?.toString()?.trim().orEmpty()
-                if (title.isEmpty()) {
-                    Toast.makeText(requireContext(), "Lütfen başlık girin", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
+        val tvDialogTitle = dialogView.findViewById<TextView>(R.id.tvDialogTitle)
+        tvDialogTitle.text = if (existing == null) "Yeni Hatırlatma" else "Hatırlatmayı Düzenle"
 
-                val selectedDays = dayChips.mapIndexedNotNull { index, chip ->
-                    if (chip.isChecked) (index + 1).toString() else null
-                }.joinToString("")
+        val btnCancel = dialogView.findViewById<MaterialButton>(R.id.btnCancel)
+        val btnSave = dialogView.findViewById<MaterialButton>(R.id.btnSave)
 
-                if (selectedDays.isEmpty()) {
-                    Toast.makeText(requireContext(), "Lütfen en az bir gün seçin", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
+        btnCancel.setOnClickListener {
+            dialog.dismiss()
+        }
 
-                val (typeKey, typeIcon) = when (chipGroupCategory.checkedChipId) {
-                    R.id.chipCatMedicine -> "medicine" to "💊"
-                    R.id.chipCatVitamin -> "vitamin" to "☀️"
-                    R.id.chipCatFood -> "food" to "🍼"
-                    R.id.chipCatDiaper -> "diaper" to "👶"
-                    else -> "other" to "⭐"
-                }
-
-                val reminder = (existing ?: Reminder()).copy(
-                    title = title,
-                    description = etDescription.text?.toString()?.trim().orEmpty(),
-                    type = typeKey,
-                    icon = typeIcon,
-                    hour = selectedHour,
-                    minute = selectedMinute,
-                    time = String.format("%02d:%02d", selectedHour, selectedMinute),
-                    days = selectedDays,
-                    enabled = existing?.enabled ?: true,
-                    notificationSound = selectedSound,
-                    randomSound = randomSound
-                )
-
-                viewLifecycleOwner.lifecycleScope.launch {
-                    val saved = withContext(Dispatchers.IO) {
-                        if (existing == null) {
-                            val id = database.reminderDao().insertReminder(reminder)
-                            reminder.copy(id = id)
-                        } else {
-                            database.reminderDao().updateReminder(reminder)
-                            reminder
-                        }
-                    }
-                    ReminderWorker.schedule(requireContext(), saved)
-                    loadReminders()
-                    Toast.makeText(
-                        requireContext(),
-                        if (existing == null) "Hatırlatma eklendi" else "Hatırlatma güncellendi",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
+        btnSave.setOnClickListener {
+            val title = etTitle.text?.toString()?.trim().orEmpty()
+            if (title.isEmpty()) {
+                Toast.makeText(requireContext(), "Lütfen başlık girin", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
-            .setNegativeButton("İptal", null)
-            .show()
+
+            val selectedDays = dayChips.mapIndexedNotNull { index, chip ->
+                if (chip.isChecked) (index + 1).toString() else null
+            }.joinToString("")
+
+            if (selectedDays.isEmpty()) {
+                Toast.makeText(requireContext(), "Lütfen en az bir gün seçin", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val (typeKey, typeIcon) = when (chipGroupCategory.checkedChipId) {
+                R.id.chipCatMedicine -> "medicine" to "💊"
+                R.id.chipCatVitamin -> "vitamin" to "☀️"
+                R.id.chipCatFood -> "food" to "🍼"
+                R.id.chipCatDiaper -> "diaper" to "👶"
+                else -> "other" to "⭐"
+            }
+
+            val reminder = (existing ?: Reminder()).copy(
+                title = title,
+                description = etDescription.text?.toString()?.trim().orEmpty(),
+                type = typeKey,
+                icon = typeIcon,
+                hour = selectedHour,
+                minute = selectedMinute,
+                time = String.format("%02d:%02d", selectedHour, selectedMinute),
+                days = selectedDays,
+                enabled = existing?.enabled ?: true,
+                notificationSound = selectedSound,
+                randomSound = randomSound
+            )
+
+            viewLifecycleOwner.lifecycleScope.launch {
+                val saved = withContext(Dispatchers.IO) {
+                    if (existing == null) {
+                        val id = database.reminderDao().insertReminder(reminder)
+                        reminder.copy(id = id)
+                    } else {
+                        database.reminderDao().updateReminder(reminder)
+                        reminder
+                    }
+                }
+                ReminderWorker.schedule(requireContext(), saved)
+                loadReminders()
+                Toast.makeText(
+                    requireContext(),
+                    if (existing == null) "Hatırlatma eklendi" else "Hatırlatma güncellendi",
+                    Toast.LENGTH_SHORT
+                ).show()
+                dialog.dismiss()
+            }
+        }
+
+        dialog.show()
     }
 
     private fun showReminderActionsDialog(reminder: Reminder) {

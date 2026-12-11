@@ -28,4 +28,20 @@
     <color name="nursery_gold_deep">#D99416</color>
     <color name="nursery_gold_ink">#2B1B00</color>
     <color name="nursery_gold_soft">#3B3124</color>
+
+    <!-- Reminder Category Colors (Dark) -->
+    <color name="category_medicine_bg">#4B2544</color>
+    <color name="category_medicine_stroke">#FF9BB4</color>
+    
+    <color name="category_vitamin_bg">#3B3124</color>
+    <color name="category_vitamin_stroke">#FFD666</color>
+    
+    <color name="category_food_bg">#18444A</color>
+    <color name="category_food_stroke">#62E0B6</color>
+    
+    <color name="category_diaper_bg">#2D2A62</color>
+    <color name="category_diaper_stroke">#9CA5FF</color>
+    
+    <color name="category_other_bg">#25224A</color>
+    <color name="category_other_stroke">#B5B1D6</color>
 </resources>
