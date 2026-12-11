@@ -263,6 +263,7 @@
                             android:id="@+id/cbMonday"
                             style="@style/Widget.Atel.Chip.Day"
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:checked="true"
                             android:text="Pzt" />
@@ -271,6 +272,7 @@
                             android:id="@+id/cbTuesday"
                             style="@style/Widget.Atel.Chip.Day"
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:checked="true"
                             android:text="Sal" />
@@ -279,6 +281,7 @@
                             android:id="@+id/cbWednesday"
                             style="@style/Widget.Atel.Chip.Day"
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:checked="true"
                             android:text="Çar" />
@@ -287,6 +290,7 @@
                             android:id="@+id/cbThursday"
                             style="@style/Widget.Atel.Chip.Day"
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:checked="true"
                             android:text="Per" />
@@ -295,6 +299,7 @@
                             android:id="@+id/cbFriday"
                             style="@style/Widget.Atel.Chip.Day"
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:checked="true"
                             android:text="Cum" />
@@ -303,6 +308,7 @@
                             android:id="@+id/cbSaturday"
                             style="@style/Widget.Atel.Chip.Day"
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:checked="true"
                             android:text="Cmt" />
@@ -311,6 +317,7 @@
                             android:id="@+id/cbSunday"
                             style="@style/Widget.Atel.Chip.Day"
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:checked="true"
                             android:text="Paz" />
