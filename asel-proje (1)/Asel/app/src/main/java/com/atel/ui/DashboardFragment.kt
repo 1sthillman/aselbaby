@@ -177,6 +177,13 @@ class DashboardFragment : Fragment() {
                 setSupportMultipleWindows(false)
                 useWideViewPort = true
                 loadWithOverviewMode = true
+                // Fix viewport and scaling issues
+                layoutAlgorithm = WebSettings.LayoutAlgorithm.NORMAL
+                builtInZoomControls = false
+                displayZoomControls = false
+                setSupportZoom(false)
+                // Ensure content fits properly
+                textZoom = 100
             }
             setBackgroundColor(Color.TRANSPARENT)
             setLayerType(WebView.LAYER_TYPE_HARDWARE, null)
