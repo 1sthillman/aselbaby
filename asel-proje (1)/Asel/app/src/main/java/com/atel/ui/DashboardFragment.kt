@@ -19,11 +19,14 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsetsController
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -175,16 +178,12 @@ class DashboardFragment : Fragment() {
                 mediaPlaybackRequiresUserGesture = false
                 mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                 cacheMode = WebSettings.LOAD_NO_CACHE
-                // Fullscreen API support
-                setSupportMultipleWindows(false)
                 useWideViewPort = true
                 loadWithOverviewMode = true
-                // Fix viewport and scaling issues
                 layoutAlgorithm = WebSettings.LayoutAlgorithm.NORMAL
                 builtInZoomControls = false
                 displayZoomControls = false
                 setSupportZoom(false)
-                // Ensure content fits properly
                 textZoom = 100
             }
             setBackgroundColor(Color.TRANSPARENT)
@@ -193,18 +192,81 @@ class DashboardFragment : Fragment() {
             // Add JavaScript Interface for app state communication
             addJavascriptInterface(MascotBridge(), "AselApp")
             
-            // Prevent WebView from consuming touch events
-            webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
-                    return false
+            // WebChromeClient for fullscreen support from HTML
+            webChromeClient = object : WebChromeClient() {
+                private var customView: View? = null
+                private var customViewCallback: CustomViewCallback? = null
+                
+                override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+                    if (customView != null) {
+                        callback.onCustomViewHidden()
+                        return
+                    }
+                    
+                    customView = view
+                    customViewCallback = callback
+                    
+                    // Enter immersive fullscreen
+                    activity?.window?.let { window ->
+                        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            window.setDecorFitsSystemWindows(false)
+                            window.insetsController?.let { controller ->
+                                controller.hide(
+                                    android.view.WindowInsets.Type.statusBars() or
+                                    android.view.WindowInsets.Type.navigationBars()
+                                )
+                                controller.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                            }
+                        } else {
+                            @Suppress("DEPRECATION")
+                            window.decorView.systemUiVisibility = (
+                                View.SYSTEM_UI_FLAG_FULLSCREEN
+                                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                            )
+                        }
+                    }
+                    
+                    // Add fullscreen view to activity
+                    (view.parent as? ViewGroup)?.removeView(view)
+                    activity?.window?.decorView?.let { decorView ->
+                        (decorView as? FrameLayout)?.addView(view, ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT
+                        ))
+                    }
+                }
+                
+                override fun onHideCustomView() {
+                    customView?.let { view ->
+                        (view.parent as? ViewGroup)?.removeView(view)
+                    }
+                    customView = null
+                    customViewCallback?.onCustomViewHidden()
+                    customViewCallback = null
+                    
+                    // Exit immersive fullscreen
+                    activity?.window?.let { window ->
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            window.setDecorFitsSystemWindows(true)
+                            window.insetsController?.show(
+                                android.view.WindowInsets.Type.statusBars() or
+                                android.view.WindowInsets.Type.navigationBars()
+                            )
+                        } else {
+                            @Suppress("DEPRECATION")
+                            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+                        }
+                    }
                 }
             }
             
-            webChromeClient = WebChromeClient()
-            
-            // Make WebView non-clickable so parent card handles clicks
-            isClickable = false
-            isFocusable = false
+            webViewClient = WebViewClient()
             
             loadUrl("file:///android_asset/asel_mascot.html")
         }
@@ -262,10 +324,6 @@ class DashboardFragment : Fragment() {
     }
 
     private fun setupClickListeners() {
-        binding.cardMascot.attachSpringPress {
-            openMascotFullscreen()
-        }
-
         binding.cardProfile.attachSpringPress {
             runCatching { findNavController().navigate(R.id.navigation_profile) }
         }
