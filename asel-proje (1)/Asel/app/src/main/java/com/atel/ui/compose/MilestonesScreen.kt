@@ -55,6 +55,8 @@ fun MilestonesScreen() {
     var milestones by remember { mutableStateOf<List<Milestone>>(emptyList()) }
     var selectedFilter by remember { mutableStateOf<String?>(null) }
     var showAddDialog by remember { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf<Milestone?>(null) }
+    var showExportDialog by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(true) }
 
     // Load milestones
@@ -82,6 +84,16 @@ fun MilestonesScreen() {
                             style = MaterialTheme.typography.headlineMedium
                         )
                     },
+                    actions = {
+                        // Export button
+                        IconButton(onClick = { showExportDialog = true }) {
+                            Icon(
+                                Icons.Default.Share,
+                                contentDescription = "Dışa Aktar",
+                                tint = Primary
+                            )
+                        }
+                    },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent
                     )
@@ -90,9 +102,11 @@ fun MilestonesScreen() {
             floatingActionButton = {
                 PulsingFab(
                     onClick = { showAddDialog = true },
-                    icon = { Icon(Icons.Default.Add, "Ekle") }
+                    icon = { Icon(Icons.Default.Add, "Ekle") },
+                    modifier = Modifier.padding(bottom = 70.dp) // Navigation bar için space
                 )
-            }
+            },
+            floatingActionButtonPosition = FabPosition.End
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -134,8 +148,8 @@ fun MilestonesScreen() {
                     filteredMilestones.isEmpty() -> EmptyState(selectedFilter != null)
                     else -> MilestoneList(
                         milestones = filteredMilestones,
-                        onEdit = { /* TODO */ },
-                        onShare = { /* TODO */ }
+                        onEdit = { milestone -> showEditDialog = milestone },
+                        onShare = { milestone -> shareMilestone(context, milestone) }
                     )
                 }
             }
@@ -157,6 +171,46 @@ fun MilestonesScreen() {
                         showAddDialog = false
                     }
                 }
+            )
+        }
+
+        // Edit Dialog
+        showEditDialog?.let { milestone ->
+            EditMilestoneDialog(
+                milestone = milestone,
+                onDismiss = { showEditDialog = null },
+                onSave = { updated ->
+                    scope.launch {
+                        withContext(Dispatchers.IO) {
+                            database.milestoneDao().updateMilestone(updated)
+                        }
+                        // Reload
+                        milestones = withContext(Dispatchers.IO) {
+                            database.milestoneDao().getAllMilestones()
+                        }
+                        showEditDialog = null
+                    }
+                },
+                onDelete = {
+                    scope.launch {
+                        withContext(Dispatchers.IO) {
+                            database.milestoneDao().deleteMilestone(milestone)
+                        }
+                        // Reload
+                        milestones = withContext(Dispatchers.IO) {
+                            database.milestoneDao().getAllMilestones()
+                        }
+                        showEditDialog = null
+                    }
+                }
+            )
+        }
+
+        // Export Dialog
+        if (showExportDialog) {
+            ExportDialog(
+                milestones = milestones,
+                onDismiss = { showExportDialog = false }
             )
         }
     }
@@ -424,4 +478,25 @@ fun getAgeString(ageInDays: Int): String {
             "$years yaş $months ay"
         }
     }
+}
+
+fun shareMilestone(context: android.content.Context, milestone: Milestone) {
+    val dateFormat = SimpleDateFormat("dd MMMM yyyy", Locale("tr"))
+    val shareText = """
+        ${milestone.title}
+        
+        ${milestone.description}
+        
+        Tarih: ${dateFormat.format(Date(milestone.date))}
+        Yaş: ${getAgeString(milestone.ageInDays)}
+        
+        #ASEL #BabyMonitor #İlkAnlar
+    """.trimIndent()
+
+    val shareIntent = android.content.Intent().apply {
+        action = android.content.Intent.ACTION_SEND
+        type = "text/plain"
+        putExtra(android.content.Intent.EXTRA_TEXT, shareText)
+    }
+    context.startActivity(android.content.Intent.createChooser(shareIntent, "Paylaş"))
 }
