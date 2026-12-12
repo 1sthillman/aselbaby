@@ -19,6 +19,8 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebSettings
+import android.webkit.WebView
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -128,6 +130,7 @@ class DashboardFragment : Fragment() {
         musicManager = MusicManager.getInstance(requireContext())
         audioRecorder = AudioRecorder(requireContext())
 
+        setupWebViewMascot()
         setupRecyclerView()
         setupClickListeners()
         observeStates()
@@ -156,6 +159,27 @@ class DashboardFragment : Fragment() {
         binding.rvEvents.apply {
             layoutManager = LinearLayoutManager(context)
             adapter = eventsAdapter
+        }
+    }
+
+    private fun setupWebViewMascot() {
+        binding.webViewMascot.apply {
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                allowFileAccess = true
+                allowContentAccess = true
+                mediaPlaybackRequiresUserGesture = false
+                mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                cacheMode = WebSettings.LOAD_NO_CACHE
+                // Fullscreen API support
+                setSupportMultipleWindows(false)
+                useWideViewPort = true
+                loadWithOverviewMode = true
+            }
+            setBackgroundColor(Color.TRANSPARENT)
+            setLayerType(WebView.LAYER_TYPE_HARDWARE, null)
+            loadUrl("file:///android_asset/asel_mascot.html")
         }
     }
 
@@ -299,9 +323,8 @@ class DashboardFragment : Fragment() {
     }
 
     private fun refreshLiveState() {
-        binding.lampView.mascot.mood = Hub.mood
-        binding.lampView.level = Hub.level
-
+        // WebView mascot doesn't need mood updates here anymore
+        
         val role = settings.role
         val running = settings.wantRunning || Hub.running
 

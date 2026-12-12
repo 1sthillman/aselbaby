@@ -171,10 +171,11 @@
             android:paddingBottom="22dp">
 
             <!-- Live Lamp & Mascot -->
-            <com.atel.ui.LampView
-                android:id="@+id/lampView"
-                android:layout_width="172dp"
-                android:layout_height="172dp" />
+            <android.webkit.WebView
+                android:id="@+id/webViewMascot"
+                android:layout_width="match_parent"
+                android:layout_height="420dp"
+                android:background="@android:color/transparent" />
 
             <TextView
                 android:id="@+id/tvStatus"
