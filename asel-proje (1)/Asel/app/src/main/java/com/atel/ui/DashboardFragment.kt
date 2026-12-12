@@ -193,7 +193,7 @@ class DashboardFragment : Fragment() {
             // Add JavaScript Interface for app state communication
             addJavascriptInterface(MascotBridge(), "AselApp")
             
-            // Handle clicks to open fullscreen
+            // Prevent WebView from consuming touch events
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
                     return false
@@ -202,10 +202,9 @@ class DashboardFragment : Fragment() {
             
             webChromeClient = WebChromeClient()
             
-            // Click listener for fullscreen
-            setOnClickListener {
-                openMascotFullscreen()
-            }
+            // Make WebView non-clickable so parent card handles clicks
+            isClickable = false
+            isFocusable = false
             
             loadUrl("file:///android_asset/asel_mascot.html")
         }
@@ -263,6 +262,10 @@ class DashboardFragment : Fragment() {
     }
 
     private fun setupClickListeners() {
+        binding.cardMascot.attachSpringPress {
+            openMascotFullscreen()
+        }
+
         binding.cardProfile.attachSpringPress {
             runCatching { findNavController().navigate(R.id.navigation_profile) }
         }

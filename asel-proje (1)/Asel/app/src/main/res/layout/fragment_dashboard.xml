@@ -171,12 +171,23 @@
             android:paddingBottom="22dp">
 
             <!-- Live Lamp & Mascot -->
-            <android.webkit.WebView
-                android:id="@+id/webViewMascot"
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardMascot"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="340dp"
-                android:background="@android:color/transparent" />
+                android:clickable="true"
+                android:focusable="true"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="2dp"
+                app:strokeWidth="0dp">
+
+                <android.webkit.WebView
+                    android:id="@+id/webViewMascot"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="340dp"
+                    android:background="@android:color/transparent" />
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/tvStatus"
