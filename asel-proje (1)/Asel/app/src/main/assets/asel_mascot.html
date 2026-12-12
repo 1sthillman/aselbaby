@@ -603,4 +603,57 @@ let last=0,w0=0;
 function frame(now){const raw=last?(now-last)/1000:0,dt=min(raw,.05);last=now;PERF(raw);const w=cvs.clientWidth;if(w&&w!==w0){R.setSize(w,w,false);w0=w}
  tick(dt);R.render(sc,cam);if(SNAP){const f=SNAP;SNAP=null;f()}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+
+// ===== ANDROID APP BRIDGE: Uygulama durumlarını dinle ve maskotu güncelle =====
+window.updateBabyState = function(appState) {
+  if (!appState) return;
+  
+  // appState format: {mood: "crying"|"happy"|"listening"|"searching"|"sleeping", running: boolean, connected: boolean, alarm: boolean, level: float}
+  
+  // Mood'a göre bebek durumunu ayarla
+  if (appState.alarm && appState.mood === 'crying') {
+    // Acil ağlama durumu - bebek ağlıyor
+    set('CRY', 1, 1);
+    P.head.v += 2;
+    P.mouth.v += 1.5;
+    if (Math.random() < 0.3) vib(VP.CRY);
+  } else if (appState.mood === 'crying') {
+    // Normal ağlama
+    set('CRY', 0.8, 1);
+    P.mouth.v += 1;
+  } else if (appState.mood === 'happy' || (appState.connected && appState.running)) {
+    // Mutlu veya bağlı - gülümsüyor
+    set('LAUGH', 1, 1);
+    if (Math.random() < 0.2) P.head.v += 0.8;
+  } else if (appState.mood === 'listening' && appState.running) {
+    // Dinliyor - sakin ve dikkatli
+    set('IDLE', 1, 1);
+    if (Math.random() < 0.1) P.head.v += 0.3;
+  } else if (appState.mood === 'searching') {
+    // Bağlantı arıyor - meraklı
+    set('IDLE', 0.7, 1);
+    P.head.v += 0.5;
+  } else if (appState.mood === 'sleeping' || !appState.running) {
+    // Uyuyor veya kapalı
+    if (!CARE.night) {
+      set('SLEEP', 1, 1);
+    }
+  }
+  
+  // Ses seviyesine göre ağız ve kafa hareketi
+  if (appState.level > 0 && appState.running) {
+    P.mouth.v += appState.level * 1.5;
+    P.head.v += appState.level * 0.8;
+  }
+};
+
+// Android bridge kontrolü ve başlangıç durumu
+if (typeof AselApp !== 'undefined' && AselApp.getAppState) {
+  try {
+    const initialState = JSON.parse(AselApp.getAppState());
+    updateBabyState(initialState);
+  } catch (e) {
+    console.log('Android bridge başlatılamadı:', e);
+  }
+}
 </script></body></html>

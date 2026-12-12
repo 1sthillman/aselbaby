@@ -19,6 +19,7 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.JavascriptInterface
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.widget.ImageView
@@ -179,7 +180,57 @@ class DashboardFragment : Fragment() {
             }
             setBackgroundColor(Color.TRANSPARENT)
             setLayerType(WebView.LAYER_TYPE_HARDWARE, null)
+            
+            // Add JavaScript Interface for app state communication
+            addJavascriptInterface(MascotBridge(), "AselApp")
+            
             loadUrl("file:///android_asset/asel_mascot.html")
+        }
+    }
+
+    // JavaScript Bridge to communicate app state to mascot
+    inner class MascotBridge {
+        @JavascriptInterface
+        fun getAppState(): String {
+            val role = settings.role
+            val running = settings.wantRunning || Hub.running
+            val mood = when (Hub.mood) {
+                MascotView.Mood.ALERT -> "crying"
+                MascotView.Mood.HAPPY -> "happy"
+                MascotView.Mood.CALM -> "listening"
+                MascotView.Mood.LOST -> "searching"
+                MascotView.Mood.SLEEP -> "sleeping"
+            }
+            return """{"mood":"$mood","running":$running,"connected":${Hub.connected},"alarm":${Hub.alarm},"level":${Hub.level}}"""
+        }
+    }
+
+    private fun updateMascotState() {
+        val role = settings.role
+        val running = settings.wantRunning || Hub.running
+        val mood = when (Hub.mood) {
+            MascotView.Mood.ALERT -> "crying"
+            MascotView.Mood.HAPPY -> "happy"
+            MascotView.Mood.CALM -> "listening"
+            MascotView.Mood.LOST -> "searching"
+            MascotView.Mood.SLEEP -> "sleeping"
+        }
+        
+        // Send state update to mascot HTML
+        val js = """
+            if (window.updateBabyState) {
+                window.updateBabyState({
+                    mood: '$mood',
+                    running: $running,
+                    connected: ${Hub.connected},
+                    alarm: ${Hub.alarm},
+                    level: ${Hub.level}
+                });
+            }
+        """.trimIndent()
+        
+        binding.webViewMascot.post {
+            binding.webViewMascot.evaluateJavascript(js, null)
         }
     }
 
@@ -323,7 +374,8 @@ class DashboardFragment : Fragment() {
     }
 
     private fun refreshLiveState() {
-        // WebView mascot doesn't need mood updates here anymore
+        // Update mascot with current app state
+        updateMascotState()
         
         val role = settings.role
         val running = settings.wantRunning || Hub.running
