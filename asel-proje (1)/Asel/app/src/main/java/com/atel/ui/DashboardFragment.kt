@@ -20,8 +20,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -191,8 +193,27 @@ class DashboardFragment : Fragment() {
             // Add JavaScript Interface for app state communication
             addJavascriptInterface(MascotBridge(), "AselApp")
             
+            // Handle clicks to open fullscreen
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
+                    return false
+                }
+            }
+            
+            webChromeClient = WebChromeClient()
+            
+            // Click listener for fullscreen
+            setOnClickListener {
+                openMascotFullscreen()
+            }
+            
             loadUrl("file:///android_asset/asel_mascot.html")
         }
+    }
+
+    private fun openMascotFullscreen() {
+        val intent = Intent(requireContext(), MascotFullscreenActivity::class.java)
+        startActivity(intent)
     }
 
     // JavaScript Bridge to communicate app state to mascot
