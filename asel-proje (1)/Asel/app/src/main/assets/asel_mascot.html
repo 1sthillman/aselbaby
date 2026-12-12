@@ -642,16 +642,42 @@ fullscreenBtn.onclick = function() {
 };
 document.body.appendChild(fullscreenBtn);
 
+// Fullscreen oyun modu bayrağı
+let isPlayMode = false;
+
 // Fullscreen change listener
 document.addEventListener('fullscreenchange', function() {
-  fullscreenBtn.innerHTML = document.fullscreenElement ? '✕' : '⛶';
+  const isFullscreen = !!document.fullscreenElement;
+  fullscreenBtn.innerHTML = isFullscreen ? '✕' : '⛶';
+  
+  // Tam ekrana geçildiğinde oyun moduna geç
+  if (isFullscreen) {
+    isPlayMode = true;
+    // Oyun modu: Aktif, mutlu bebek
+    set('IDLE', 1, 1);
+    console.log('🎮 Oyun modu aktif - maskot serbest!');
+  } else {
+    isPlayMode = false;
+    console.log('📱 Dashboard modu - uygulama durumuna bağlı');
+  }
 });
 document.addEventListener('webkitfullscreenchange', function() {
-  fullscreenBtn.innerHTML = document.webkitFullscreenElement ? '✕' : '⛶';
+  const isFullscreen = !!document.webkitFullscreenElement;
+  fullscreenBtn.innerHTML = isFullscreen ? '✕' : '⛶';
+  
+  if (isFullscreen) {
+    isPlayMode = true;
+    set('IDLE', 1, 1);
+  } else {
+    isPlayMode = false;
+  }
 });
 
 // ===== ANDROID APP BRIDGE: Uygulama durumlarını dinle ve maskotu güncelle =====
 window.updateBabyState = function(appState) {
+  // Oyun modundayken uygulama durumunu yok say
+  if (isPlayMode) return;
+  
   if (!appState) return;
   
   // appState format: {mood: "crying"|"happy"|"listening"|"searching"|"sleeping", running: boolean, connected: boolean, alarm: boolean, level: float}
