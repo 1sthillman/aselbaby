@@ -653,6 +653,8 @@ document.addEventListener('fullscreenchange', function() {
   // Tam ekrana geçildiğinde oyun moduna geç
   if (isFullscreen) {
     isPlayMode = true;
+    // AudioContext'i unlock et (ses için kritik!)
+    unlock();
     // Oyun modu: Aktif, mutlu bebek
     set('IDLE', 1, 1);
     console.log('🎮 Oyun modu aktif - maskot serbest!');
@@ -667,6 +669,7 @@ document.addEventListener('webkitfullscreenchange', function() {
   
   if (isFullscreen) {
     isPlayMode = true;
+    unlock();
     set('IDLE', 1, 1);
   } else {
     isPlayMode = false;
