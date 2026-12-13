@@ -126,9 +126,23 @@ class ListenFragment : Fragment() {
 
     private fun refreshConnectionUi() {
         if (_binding == null) return
+        val settings = AselSettings(PrefsKV(requireContext()))
+        val role = settings.role
         val connected = Link.isConnected()
         val dotTint = if (connected) R.color.baby_sleeping else R.color.nursery_gold
         binding.viewConnDot.backgroundTintList = ContextCompat.getColorStateList(requireContext(), dotTint)
+
+        // K8 FIX: Parent modda bağlantı yoksa uyar, lokal kaydı gizle
+        if (role == Role.PARENT && !connected) {
+            binding.tvConnectionStatus.text = "⚠️ Bebek telefonu bağlı değil"
+            binding.tvListenHint.text = "Önce bebek telefonu ile eşleştirin ve izlemeyi başlatın"
+            binding.btnToggleListen.isEnabled = false
+            binding.btnToggleListen.alpha = 0.5f
+            return
+        }
+        
+        binding.btnToggleListen.isEnabled = true
+        binding.btnToggleListen.alpha = 1.0f
 
         if (!isListening) {
             binding.tvConnectionStatus.text = if (connected) {
@@ -141,6 +155,13 @@ class ListenFragment : Fragment() {
 
     private fun startListening() {
         if (isListening) return
+        
+        // K8 FIX: Parent modda bağlı değilse başlatma
+        val settings = AselSettings(PrefsKV(requireContext()))
+        if (settings.role == Role.PARENT && !Link.isConnected()) {
+            Toast.makeText(context, "Önce bebek telefonu ile bağlantı kurun", Toast.LENGTH_SHORT).show()
+            return
+        }
 
         // If not connected remotely, check mic permission for local room monitor mode
         if (!Link.isConnected()) {

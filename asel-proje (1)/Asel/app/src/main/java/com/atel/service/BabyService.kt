@@ -27,11 +27,14 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 class BabyService : Service() {
     @Volatile private var run = false
-    @Volatile private var peer: Pair<Socket, SecureChannel>? = null
+    // K4 FIX: Tek peer yerine liste - multiple parent connections
+    private val peers = CopyOnWriteArrayList<Pair<Socket, SecureChannel>>()
     private var server: ServerSocket? = null
     private var audioServer: ServerSocket? = null
     private var syncServer: ServerSocket? = null
     private val audioListeners = CopyOnWriteArrayList<Pair<Socket, SecureChannel>>()
+    // K6 FIX: Non-blocking audio queue - prevents Wi-Fi delays from blocking mic thread
+    private val audioQueue = java.util.concurrent.LinkedBlockingQueue<ShortArray>(8)
     private var release: (() -> Unit)? = null
     private lateinit var musicManager: MusicManager
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -75,6 +78,8 @@ class BabyService : Service() {
         Thread { serveAudio(code) }.start()
         Thread { serveAudioSync(code, settings) }.start()
         Thread { listen(engine, settings) }.start()
+        // K6 FIX: Dedicated audio sender thread
+        Thread { sendAudioLoop() }.start()
         return START_NOT_STICKY
     }
 
@@ -92,8 +97,9 @@ class BabyService : Service() {
                     s.soTimeout = 5000
                     val ch = SecureChannel.open(s.getInputStream(), s.getOutputStream(), key, true)
                     s.soTimeout = 0
-                    peer?.first?.close()
-                    peer = s to ch
+                    // K4 FIX: Yeni parent ekle, eski olanı kaldırma
+                    val entry = s to ch
+                    peers.add(entry)
                     Hub.connected = true
                     ch.send(Msg.LullabyState(musicManager.isPlaying.value))
                     while (run) {
@@ -103,10 +109,10 @@ class BabyService : Service() {
                             else -> Unit
                         }
                     }
-                }
-                if (peer?.first === s) {
-                    peer = null
-                    Hub.connected = false
+                }.onFailure {
+                    // Connection lost - remove this peer
+                    peers.removeIf { it.first === s }
+                    if (peers.isEmpty()) Hub.connected = false
                 }
                 runCatching { s.close() }
             }.start()
@@ -204,32 +210,50 @@ class BabyService : Service() {
     }
 
     private fun broadcastAudio(pcm: ShortArray) {
+        // K6 FIX: Non-blocking enqueue - drop oldest if full (prevents blocking mic thread)
         if (audioListeners.isEmpty()) return
-        val bytes = ByteArray(pcm.size * 2)
-        ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(pcm)
-        val chunkSize = 3200
-        for (entry in audioListeners) {
-            runCatching {
-                var offset = 0
-                while (offset < bytes.size && run) {
-                    val len = minOf(chunkSize, bytes.size - offset)
-                    entry.second.sendBytes(bytes, offset, len)
-                    offset += len
+        if (!audioQueue.offer(pcm)) {
+            audioQueue.poll() // Drop oldest frame
+            audioQueue.offer(pcm)
+        }
+    }
+    
+    // K6 FIX: Dedicated sender thread - handles slow network without blocking mic
+    private fun sendAudioLoop() {
+        while (run) {
+            val pcm = audioQueue.poll(100, java.util.concurrent.TimeUnit.MILLISECONDS) ?: continue
+            if (audioListeners.isEmpty()) continue
+            
+            val bytes = ByteArray(pcm.size * 2)
+            ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(pcm)
+            val chunkSize = 3200
+            
+            for (entry in audioListeners) {
+                runCatching {
+                    var offset = 0
+                    while (offset < bytes.size && run) {
+                        val len = minOf(chunkSize, bytes.size - offset)
+                        entry.second.sendBytes(bytes, offset, len)
+                        offset += len
+                    }
+                }.onFailure {
+                    audioListeners.remove(entry)
+                    runCatching { entry.first.close() }
                 }
-            }.onFailure {
-                audioListeners.remove(entry)
-                runCatching { entry.first.close() }
             }
         }
     }
 
     private fun send(m: Msg) {
-        val p = peer ?: return
-        runCatching { p.second.send(m) }.onFailure {
-            p.first.close()
-            if (peer === p) {
-                peer = null
-                Hub.connected = false
+        // K4 FIX: Tüm connected parent'lara broadcast
+        if (peers.isEmpty()) return
+        for (entry in peers) {
+            runCatching {
+                entry.second.send(m)
+            }.onFailure {
+                peers.remove(entry)
+                runCatching { entry.first.close() }
+                if (peers.isEmpty()) Hub.connected = false
             }
         }
     }
@@ -258,6 +282,8 @@ class BabyService : Service() {
 
                 broadcastAudio(buf)
                 engine.sensitivity = settings.sensitivityLevel
+                // K2 FIX: Lullaby durumunu CryEngine'e bildir
+                engine.lullabyPlaying = musicManager.isPlaying.value
 
                 silent = if (buf.all { it.toInt() == 0 }) silent + 1 else 0
                 val v = engine.process(buf)
@@ -279,17 +305,18 @@ class BabyService : Service() {
                         recordCryEventToDb(v.prob)
                     }
                 } else {
+                    // K4 FIX: peers.isNotEmpty() kontrolü
                     Hub.set(
-                        if (peer != null) Mood.HAPPY else Mood.CALM,
+                        if (peers.isNotEmpty()) Mood.HAPPY else Mood.CALM,
                         "Dinliyorum",
-                        if (peer == null) "Ebeveyn telefonu bekleniyor" else "Ebeveyn telefonu bağlı • Şarj %$cap"
+                        if (peers.isEmpty()) "Ebeveyn telefonu bekleniyor" else "Ebeveyn telefonu bağlı (${peers.size}) • Şarj %$cap"
                     )
                 }
 
                 // Bebek telefonunda ASLA sesli/titresimli bildirim gonderilmez, sadece sessiz durum guncellenir
                 val notifText = when {
                     v.crying -> "🔴 Ağlama algılandı (ebeveyn uyarılıyor)"
-                    peer == null -> "⏳ Ebeveyn bekleniyor • Ses: ${(v.level * 100).toInt()}%"
+                    peers.isEmpty() -> "⏳ Ebeveyn bekleniyor • Ses: ${(v.level * 100).toInt()}%"
                     else -> "✅ Dinliyorum • Ses: ${(v.level * 100).toInt()}% • Şarj: %$cap"
                 }
                 getSystemService(NotificationManager::class.java).notify(
@@ -319,7 +346,10 @@ class BabyService : Service() {
         Hub.set(Mood.SLEEP, "Asel uyuyor", "İzlemeyi başlatmak için dokunun")
         runCatching { musicManager.stopMusic() }
         runCatching { getSystemService(NsdManager::class.java).unregisterService(nsdListener) }
-        runCatching { server?.close(); audioServer?.close(); syncServer?.close(); peer?.first?.close() }
+        // K4 FIX: Close all peers
+        runCatching { server?.close(); audioServer?.close(); syncServer?.close() }
+        peers.forEach { runCatching { it.first.close() } }
+        peers.clear()
         audioListeners.forEach { runCatching { it.first.close() } }
         audioListeners.clear()
         release?.invoke()

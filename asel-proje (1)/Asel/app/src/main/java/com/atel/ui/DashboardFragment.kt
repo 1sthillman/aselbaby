@@ -197,6 +197,25 @@ class DashboardFragment : Fragment() {
                 private var customView: View? = null
                 private var customViewCallback: CustomViewCallback? = null
                 
+                override fun onPermissionRequest(request: android.webkit.PermissionRequest?) {
+                    // WebView getUserMedia() permission handling
+                    request?.let { req ->
+                        val hasRecordAudio = ContextCompat.checkSelfPermission(
+                            requireContext(), 
+                            Manifest.permission.RECORD_AUDIO
+                        ) == PackageManager.PERMISSION_GRANTED
+                        
+                        if (hasRecordAudio) {
+                            // Grant AUDIO_CAPTURE to WebView
+                            req.grant(req.resources)
+                        } else {
+                            // Request permission from user
+                            audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                            req.deny()
+                        }
+                    }
+                }
+                
                 override fun onShowCustomView(view: View, callback: CustomViewCallback) {
                     if (customView != null) {
                         callback.onCustomViewHidden()

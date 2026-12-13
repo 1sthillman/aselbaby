@@ -29,9 +29,19 @@ class CryEngine(
     private var lastFeatures: FloatArray? = null
     private var lastNotify = 0L
     private var dspFired = false
+    
+    // K2 FIX: Lullaby flag - externally set when music is playing
+    @Volatile
+    var lullabyPlaying = false
 
     @Synchronized
     fun process(pcm: ShortArray, n: Int = pcm.size): Verdict {
+        // K2 FIX: Lullaby aktifken crying detection devre dışı
+        if (lullabyPlaying) {
+            // Update level for meters but don't detect crying
+            detector.process(pcm, n)
+            return Verdict(crying = false, notify = false, prob = 0f, level = detector.level)
+        }
         val dspCrying = detector.process(pcm, n)
         val r = ml?.classify(pcm, n)
 
