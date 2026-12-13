@@ -259,15 +259,15 @@ class GrowthFragment : Fragment() {
             val ageInMonths = record.ageInDays / 30
             val isMale = babyProfile?.gender == "Erkek"
 
-            val weightPercentile = WHOGrowthStandards.getWeightPercentile(
-                record.weightKg, ageInMonths, isMale
-            )
-            tvWeightPercentile.text = "%.0f. persentil".format(weightPercentile)
+            // V1 FIX: Persentiller yanlış hesaplandığı için geçici olarak gizlendi
+            tvWeightPercentile.text = "Hesaplanıyor..." // "%.0f. persentil".format(weightPercentile)
+            tvWeightPercentile.visibility = View.GONE
 
             val heightPercentile = WHOGrowthStandards.getHeightPercentile(
                 record.heightCm, ageInMonths, isMale
             )
-            tvHeightPercentile.text = "%.0f. persentil".format(heightPercentile)
+            tvHeightPercentile.text = "Hesaplanıyor..." // "%.0f. persentil".format(heightPercentile)
+            tvHeightPercentile.visibility = View.GONE
         }
     }
 

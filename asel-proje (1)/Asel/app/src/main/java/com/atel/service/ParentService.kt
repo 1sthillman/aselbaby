@@ -20,6 +20,8 @@ class ParentService : Service() {
     @Volatile private var run = false
     @Volatile private var found: String? = null
     @Volatile private var seen = 0L
+    @Volatile private var everBeat = false
+    @Volatile private var mutedUntil = 0L
     @Volatile private var channel: SecureChannel? = null
     private var socket: Socket? = null
     private var player: Ringtone? = null
@@ -73,15 +75,25 @@ class ParentService : Service() {
         Thread { connect(Pairing.deriveKey(code)) }.start()
         Thread {
             var warned = false
+            val startTime = SystemClock.elapsedRealtime()
             while (run) {
-                val lost = SystemClock.elapsedRealtime() - seen > 10_000
-                if (lost && !warned && Hub.connected) {
+                // K1 FIX: everBeat kontrolü eklendi
+                val lost = everBeat && SystemClock.elapsedRealtime() - seen > 10_000
+                val neverFound = !everBeat && SystemClock.elapsedRealtime() - startTime > 60_000
+                
+                if (lost && !warned) {
                     Hub.connected = false
                     Hub.set(Mood.LOST, "Bağlantı koptu", "Bebeğin yanındaki telefonu kontrol edin.")
                     log.add(AselEvent.Type.LOST, 0f)
                     ring("Bağlantı koptu")
                 }
-                warned = lost
+                
+                if (neverFound && !warned) {
+                    Hub.set(Mood.LOST, "Bebek telefonu bulunamadı", "İki telefon aynı Wi-Fi ağında olmalı.")
+                    ring("Bebek telefonu bulunamadı")
+                }
+                
+                warned = lost || neverFound
                 Thread.sleep(1000)
             }
         }.start()
@@ -119,7 +131,11 @@ class ParentService : Service() {
                     var lowWarned = false
                     while (run) {
                         val m = ch.receive()
-                        seen = SystemClock.elapsedRealtime()
+                        // K1 FIX: seen yalnızca Beat mesajında güncellenir
+                        if (m is Msg.Beat) {
+                            seen = SystemClock.elapsedRealtime()
+                            everBeat = true
+                        }
                         if (m is Msg.LullabyState) {
                             Hub.lullabyPlaying = m.playing
                             continue
@@ -127,7 +143,10 @@ class ParentService : Service() {
                         if (m is Msg.Cry) {
                             log.add(AselEvent.Type.CRY, m.prob)
                             recordCryEventToDb(m.prob)
-                            ring("Bebek ağlıyor")
+                            // K5 FIX: Erteleme süresi kontrolü
+                            if (SystemClock.elapsedRealtime() >= mutedUntil) {
+                                ring("Bebek ağlıyor")
+                            }
                             
                             // Otomatik dinleme ayarı aktifse -> Canlı ses akışı başlat
                             if (settings.autoListenOnCry) {
@@ -219,6 +238,8 @@ class ParentService : Service() {
 
     @Synchronized
     private fun quiet() {
+        // K5 FIX: 2 dakika erteleme
+        mutedUntil = SystemClock.elapsedRealtime() + 120_000
         Hub.alarm = false
         runCatching { player?.stop() }
         player = null

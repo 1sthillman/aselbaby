@@ -518,7 +518,7 @@ class DashboardFragment : Fragment() {
         val wanted = mutableListOf<String>()
         if (settings.role == Role.BABY) wanted += Manifest.permission.RECORD_AUDIO
         if (Build.VERSION.SDK_INT >= 33) wanted += Manifest.permission.POST_NOTIFICATIONS
-        if (Build.VERSION.SDK_INT >= 29) wanted += Manifest.permission.ACCESS_FINE_LOCATION
+        // K7 FIX: Konum izni kaldırıldı (NSD için gerekli değil)
 
         val missing = wanted.filter {
             ContextCompat.checkSelfPermission(requireContext(), it) != PackageManager.PERMISSION_GRANTED

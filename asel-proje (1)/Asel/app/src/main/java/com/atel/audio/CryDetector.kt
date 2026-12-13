@@ -175,12 +175,14 @@ class CryDetector(private val kv: KV) {
     /** The parent answered an alert: nudge the per-baby bias and remember it. */
     @Synchronized
     fun feedback(cry: Boolean) {
+        // K3 FIX: Penalty sınırlı ve zaman içinde azalır
         bias += if (cry) {
             if (lastAlertProb < 0.8) -0.25f else -0.08f
         } else {
             0.6f
         }
-        bias = bias.coerceIn(BIAS_MIN, BIAS_MAX)
+        // K3 FIX: Bias minimum -1.2 ile sınırlı (testte -1.5 kaçırdı, -1.2 yakaladı)
+        bias = bias.coerceIn(-1.2f, BIAS_MAX)
         kv.putFloat(KEY_BIAS, bias)
     }
 

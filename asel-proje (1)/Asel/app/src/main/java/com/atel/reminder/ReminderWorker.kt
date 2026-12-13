@@ -50,17 +50,17 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
     private fun showNotification(reminder: Reminder) {
         val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        // Geçmişe kaydet
+        // V2 FIX: Geçmişe "pending" olarak kaydet, kullanıcı "Verildi" deyince tamamlanacak
         val db = AselDatabase.getInstance(applicationContext)
-        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+        val historyId = CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             db.reminderHistoryDao().insertHistory(
                 ReminderHistory(
                     reminderId = reminder.id,
                     reminderTitle = reminder.title,
                     reminderType = reminder.type,
                     scheduledTime = System.currentTimeMillis(),
-                    completedTime = System.currentTimeMillis(),
-                    status = "completed",
+                    completedTime = 0, // Henüz verilmedi
+                    status = "pending",
                     notes = ""
                 )
             )
@@ -131,6 +131,29 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        
+        // V2 FIX: Verildi ve Atla butonları
+        val doneIntent = Intent(applicationContext, ReminderActionReceiver::class.java).apply {
+            action = "DONE"
+            putExtra("reminder_id", reminder.id)
+        }
+        val donePending = PendingIntent.getBroadcast(
+            applicationContext,
+            (reminder.id * 2).toInt(),
+            doneIntent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        
+        val skipIntent = Intent(applicationContext, ReminderActionReceiver::class.java).apply {
+            action = "SKIP"
+            putExtra("reminder_id", reminder.id)
+        }
+        val skipPending = PendingIntent.getBroadcast(
+            applicationContext,
+            (reminder.id * 2 + 1).toInt(),
+            skipIntent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
 
         val notification = NotificationCompat.Builder(applicationContext, channelId)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
@@ -146,8 +169,10 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
-            .setSound(soundUri) // Builder'a da ses ekle
+            .setSound(soundUri)
             .setDefaults(NotificationCompat.DEFAULT_VIBRATE or NotificationCompat.DEFAULT_LIGHTS)
+            .addAction(android.R.drawable.ic_menu_delete, "Atla", skipPending)
+            .addAction(android.R.drawable.ic_menu_save, "Verildi", donePending)
             .build()
 
         notificationManager.notify(1000 + reminder.id.toInt(), notification)

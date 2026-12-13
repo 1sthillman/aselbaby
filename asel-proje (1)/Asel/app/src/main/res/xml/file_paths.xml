@@ -2,4 +2,6 @@
 <paths>
     <files-path name="milestone_photos" path="milestones/" />
     <cache-path name="milestone_cache" path="milestones/" />
+    <!-- V4 FIX: PDF/ZIP export için external-files-path -->
+    <external-files-path name="exports" path="exports/" />
 </paths>

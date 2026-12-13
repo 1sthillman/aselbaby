@@ -222,6 +222,10 @@ interface ReminderHistoryDao {
     @Query("SELECT * FROM reminder_history ORDER BY scheduledTime DESC LIMIT :limit")
     suspend fun getRecentHistory(limit: Int = 100): List<ReminderHistory>
     
+    // V2 FIX: getAllHistory metodu eklendi
+    @Query("SELECT * FROM reminder_history ORDER BY scheduledTime DESC")
+    suspend fun getAllHistory(): List<ReminderHistory>
+    
     @Query("SELECT * FROM reminder_history WHERE reminderId = :reminderId ORDER BY scheduledTime DESC")
     suspend fun getHistoryForReminder(reminderId: Long): List<ReminderHistory>
     
@@ -230,6 +234,10 @@ interface ReminderHistoryDao {
     
     @Insert
     suspend fun insertHistory(history: ReminderHistory): Long
+    
+    // V2 FIX: updateHistory metodu eklendi
+    @Update
+    suspend fun updateHistory(history: ReminderHistory)
     
     @Query("DELETE FROM reminder_history WHERE scheduledTime < :beforeTimestamp")
     suspend fun deleteOldHistory(beforeTimestamp: Long)
